@@ -99,7 +99,7 @@ export function useSoftwareLabels(lang: string) {
   const { t } = useAppTranslations('fx')
   const L = toFxLocale(lang)
   return (s: FxSoftware) => ({
-    label: s.viz === 'split' ? t('software.splitLabel') : s.viz === 'toolpath' ? t('software.toolpathLabel') : s.viz === 'flow' ? t('software.flowLabel') : t('software.gaugeLabel'),
+    label: s.viz === 'split' ? t('software.splitLabel') : s.viz === 'toolpath' ? t('software.toolpathLabel') : s.viz === 'flow' ? t('software.flowLabel') : s.viz === 'game' ? t('software.gameLabel') : t('software.gaugeLabel'),
     hud: s.viz === 'split' ? t('software.build') : undefined,
     gauge: { rpm: 'RPM', speed: 'KM/H', coolant: 'SU °C', volt: 'AKÜ V' },
   })
@@ -112,7 +112,7 @@ export function SoftwareCard({ sw, lang, feature }: { sw: FxSoftware; lang: stri
   const v = useSoftwareLabels(lang)(sw)
   return (
     <article className={`fx-sw-card ${feature ? 'fx-sw-card--feature' : ''}`}>
-      <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} />
+      <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} media={sw.media} name={sw.name} />
       <div className="fx-sw-card__body">
         <div className="fx-sw-card__top">
           <span className="fx-eyebrow">{tx.kicker}</span>

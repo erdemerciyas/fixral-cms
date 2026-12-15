@@ -235,8 +235,22 @@ export const SAMPLE_DOCS: { id: 'gcode' | 'bom' | 'report'; file: string; lines:
 
 /* ------------------------------------------------------------------ Yazılımlar */
 
-export type SoftwareSlug = 'fixral-3d-splitter' | 'router-studio' | 'fixral-cfd-simulator' | 'esp32-s3-obd2'
-export type SoftwareViz = 'split' | 'toolpath' | 'flow' | 'gauge'
+export type SoftwareSlug = 'gear-clash' | 'fixral-3d-splitter' | 'router-studio' | 'fixral-cfd-simulator' | 'esp32-s3-obd2'
+export type SoftwareViz = 'split' | 'toolpath' | 'flow' | 'gauge' | 'game'
+
+/** Görsel içerik: kapak (manşet + kart), simge, paylaşım görseli, ekran görüntüleri, YouTube */
+export interface SoftwareMedia {
+  cover?: string
+  icon?: string
+  /** 1200 × 630 paylaşım (Open Graph) görseli */
+  share?: string
+  /** Duvar kağıdı / afiş: manşette büyük görsel, ürün sayfasında indirilebilir */
+  wallpaper?: string
+  /** [görsel adresi, açıklama] */
+  gallery?: [string, string][]
+  /** [YouTube adresi ya da kimliği, başlık] */
+  videos?: [string, string][]
+}
 
 export interface SoftwareText {
   kicker: string
@@ -257,10 +271,73 @@ export interface SoftwareDef {
   url?: string
   repo: string
   services: ServiceKey[]
+  /** Anasayfa manşetinde gösterilir (kapak görseli gerekir) */
+  featured?: boolean
+  media?: SoftwareMedia
   text: Localized<SoftwareText>
 }
 
+/** Cloudinary görsel adresine dönüşüm ekler (ör. 'f_auto,q_auto,w_1200'); dönüşümlü ya da başka adreslere dokunmaz */
+export function cld(url: string, t: string): string {
+  const m = url.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/)
+  if (!m) return url
+  const first = m[2].split('/')[0]
+  return /^v\d+$/.test(first) || !/^[a-z]{1,3}_/.test(first) ? `${m[1]}${t}/${m[2]}` : url
+}
+
+/** Gear Clash görselleri: Cloudinary → fixral/software/gear-clash */
+const GC = 'https://res.cloudinary.com/dlgnbhq8l/image/upload'
+const gc = (id: string, t = 'f_auto,q_auto') => `${GC}/${t}/fixral/software/gear-clash/${id}`
+
 export const SOFTWARE: SoftwareDef[] = [
+  {
+    slug: 'gear-clash', name: 'Gear Clash: Çağlar', viz: 'game',
+    // Kaynak kod deposu sitede paylaşılmıyor (boş repo → GitHub düğmesi görünmez)
+    repo: '',
+    services: [],
+    featured: true,
+    media: {
+      cover: gc('cover', 'f_auto,q_auto,w_1600'), icon: gc('icon', 'f_auto,q_auto,w_256'), share: gc('og.jpg', 'q_auto'),
+      wallpaper: `${GC}/fixral/software/gear-clash/wallpaper.png`,
+      gallery: [
+        [gc('screen-menu'), 'Ana menü'],
+        [gc('screen-tas-devri'), 'Taş Devri · Ata Ruhları ve Çakmaktaşı Yağmuru'],
+        [gc('screen-antik-cag'), 'Antik Çağ · Zeus Yıldırımı'],
+        [gc('screen-orta-cag'), 'Orta Çağ · Element Fırtınası'],
+        [gc('screen-sanayi-cagi'), 'Sanayi Çağı · kale kuşatması'],
+        [gc('screen-gelecek'), 'Gelecek · Plazma Halkası'],
+      ],
+      videos: [
+        ['https://www.youtube.com/shorts/kXXokvt9C9s', 'Çarkları birleştir, ordunu kur, 5 çağı fethet'],
+        ['https://www.youtube.com/shorts/ddQ7-ZNf4pc', '5 çağ, 80 seviye, tek dişli tahtası'],
+        ['https://www.youtube.com/shorts/GjFS_X1esyc', 'Dişlileri birleştir, ordunu kur'],
+      ],
+    },
+    text: {
+      tr: {
+        kicker: 'Mobil + web oyun · strateji', status: 'Yeni · yakında', tagline: 'Dişlileri birleştir, orduyu kur, çağları fethet.',
+        lede: 'Gear Clash: Çağlar, dişli birleştirme bulmacasını otomatik savaşla buluşturan mobil strateji oyunumuz. Dişlileri tahtaya yerleştirip birleştiriyor, kasnakla zinciri döndürüyorsunuz; güç alan her dişli bir savaşçı üretir ve ordunuz Taş Devri\'nden Gelecek\'e uzanan 5 çağ ve 80 seviye boyunca düşman kalesini yıkmaya yürür. Telefonda, tablette ve tarayıcıda; dikey ya da yatay oynanır.',
+        chips: ['5 çağ · 80 seviye', '8 savaşçı rolü', 'Merge + auto-battler', 'Android · PWA', 'TR · EN'],
+        facts: [
+          ['Tür', 'Dişli birleştirme (merge) + otomatik savaş (auto-battler) strateji'],
+          ['Platform', 'Android · tarayıcı ve kurulabilir web uygulaması (PWA) · telefon ve tablet, dikey + yatay'],
+          ['İçerik', '5 çağ · 80 seviye · her seviye 5 bölümlük kale kuşatması · bosslar · son çağdan sonra sonsuz mod'],
+          ['Motor', 'three.js · Vite · WebAudio ile kendi ses motoru · Capacitor (Android)'],
+          ['Dil', 'Türkçe · English'],
+          ['Kalite', 'Birim testleri ve mobil dikey / yatay uçtan uca testler; bot simülasyonuyla ölçülen seviye dengesi'],
+        ],
+        features: [
+          ['Dişli tahtası', 'Tahtada sürükle-bırak; aynı dişliyi üstüne bırakınca birleşir ve seviye atlar. Yalnız motora bağlı zincire dişleri değen çarklar döner: hız dişlileri komşularını hızlandırır, para dişlileri altın üretir.'],
+          ['Otomatik savaş', 'Güç alan her savaşçı dişlisi cepheye asker gönderir: asker, okçu, yıkıcı, büyücü, şaman, terbiyeci, avcı ve golem olmak üzere 8 rol. Ok Yağmuru, Zeus Yıldırımı, Element Fırtınası, Plazma Halkası gibi çağa özel güçlerle savaşın gidişini siz çevirirsiniz.'],
+          ['5 çağ, 80 seviye', 'Taş Devri, Antik Çağ, Orta Çağ, Sanayi Çağı ve Gelecek. Her çağın kendi savaşçıları, düşmanları, silahları, haritası ve efektleri var; son bossu yenen sonsuz moda geçer.'],
+          ['Bosslar ve taktik', 'Her 8 seviyede bir dev canavar ya da çağ komutanı. Saldırısı yere çizilen kırmızı uyarıyla önceden belli olur. Dalga istihbaratı hangi birliğinizin hangi düşmana etkili olduğunu söyler.'],
+          ['Yaşayan dünya', 'Mevsimler, gece / gündüz ve deprem, kasırga, sel, meteor gibi 15 doğal afet. 3D zaman çizelgesi haritası çağdan çağa akarak açılır; rakip, ordunuza ve hamlelerinize göre kendini ayarlar.'],
+          ['Mobil öncelikli', 'Tek parmakla oynanır. Cihaz kademeleri, LOD modeller ve önceden işlenmiş ses sayesinde giriş seviyesi telefonlarda da akıcı; Android uygulaması ve kurulabilir web sürümü.'],
+        ],
+        flow: [['Kur', 'Dişlileri tahtaya yerleştir'], ['Birleştir', 'Aynı dişliler seviye atlar'], ['Döndür', 'Kasnak zinciri güçlendirir'], ['Savaş', 'Ordun kaleye yürür']],
+      },
+    },
+  },
   {
     slug: 'fixral-3d-splitter', name: 'Fixral 3D Splitter', version: '0.5.0', viz: 'split',
     url: 'https://fixral3d.github.io/fixral-3d-splitter/', repo: 'https://github.com/fixral3d/fixral-3d-splitter',

@@ -88,7 +88,7 @@ export default function SoftwareAdminPage() {
     if (!items) return [] as (string | null)[]
     return items.map((sw, i) => {
       const e = validateSoftware(sw, items.filter((_, j) => j !== i).map((x) => x.slug.trim()))
-      return e.slug ?? e.name ?? e.repo ?? e.url ?? null
+      return e.slug ?? e.name ?? e.repo ?? e.url ?? e.cover ?? null
     })
   }, [items])
   const invalidCount = slugErrors.filter(Boolean).length
@@ -165,7 +165,7 @@ export default function SoftwareAdminPage() {
   const resetToDefaults = async () => {
     const ok = await confirm({
       title: 'Varsayılan yazılımlara dönülsün mü?',
-      description: 'Panelde kaydedilmiş yazılım listesi silinir; sitede varsayılan katalog (3D Splitter, Router Studio, ESP32-S3 OBD-II) gösterilir. Bu işlem geri alınamaz.',
+      description: 'Panelde kaydedilmiş yazılım listesi silinir; sitede varsayılan katalog (Gear Clash, 3D Splitter, Router Studio, CFD Simulator, ESP32-S3 OBD-II) gösterilir. Bu işlem geri alınamaz.',
       confirmText: 'Varsayılanlara dön',
     })
     if (!ok) return
@@ -203,7 +203,7 @@ export default function SoftwareAdminPage() {
   return (
     <AdminPageLayout
       title="Yazılımlar"
-      description="Sitedeki yazılım ürünleri: sıra, görünürlük ve iki dildeki ürün sayfası içeriği."
+      description="Sitedeki yazılım ve oyun ürünleri: sıra, görünürlük, anasayfa manşeti, medya (kapak, ekran görüntüleri, YouTube) ve ürün sayfası içeriği."
     >
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <SaveStatus updatedAt={updatedAt} dirty={dirty} storedLabel="Henüz panelden kaydedilmedi; sitede varsayılan katalog görünüyor." />
@@ -305,6 +305,7 @@ function SoftwareRow({ sw, index, count, error, servicesLabel, onToggle, onMove,
               <h2 className="truncate text-base font-semibold">{name}</h2>
               {sw.version && <Badge variant="outline" className="font-mono">v{sw.version}</Badge>}
               <Badge variant="info">{VIZ_INFO[sw.viz]?.label ?? sw.viz}</Badge>
+              {sw.featured && <Badge variant="success">Anasayfa manşeti</Badge>}
               {!sw.isActive && <Badge variant="warning">Pasif</Badge>}
             </div>
             <p className="truncate font-mono text-xs text-muted-foreground">/software/{sw.slug || '—'}</p>

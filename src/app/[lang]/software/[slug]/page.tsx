@@ -15,6 +15,9 @@ async function findSoftware(slug: string) {
 }
 import { SITE_URL, generateAlternates, generateOgImages } from '@/lib/seo-utils';
 
+/** Panelde göreli girilen görsel adresini mutlak yapar */
+const absUrl = (u?: string) => (u ? (u.startsWith('/') ? `${SITE_URL}${u}` : u) : undefined);
+
 export const revalidate = 60;
 // Panelden eklenen yeni yazılımlar derleme gerektirmeden yayınlanır
 export const dynamicParams = true;
@@ -33,6 +36,7 @@ const CATEGORY: Record<SoftwareDef['viz'], { category: string; os: string }> = {
   toolpath: { category: 'DesignApplication', os: 'Web' },
   flow: { category: 'DesignApplication', os: 'Web' },
   gauge: { category: 'UtilitiesApplication', os: 'ESP32-S3 (ESP-IDF 5.3)' },
+  game: { category: 'GameApplication', os: 'Android, Web' },
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -55,7 +59,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: alternates.canonical,
       type: 'website',
       locale: 'tr_TR',
-      images: generateOgImages(undefined, sw.name),
+      images: generateOgImages(absUrl(sw.media?.share || sw.media?.cover), sw.name),
     },
   };
 }
@@ -89,6 +93,8 @@ export default async function SoftwareDetailPage({ params }: PageProps) {
           operatingSystem: cat.os,
           ...(sw.version ? { softwareVersion: sw.version } : {}),
           url: sw.url || url,
+          ...(sw.media?.cover ? { image: absUrl(sw.media.cover) } : {}),
+          ...(sw.media?.gallery?.length ? { screenshot: sw.media.gallery.map(([src]) => absUrl(src)) } : {}),
           ...(sw.url ? { installUrl: sw.url } : sw.repo ? { downloadUrl: sw.repo } : {}),
           sameAs: [sw.repo, url].filter(Boolean),
           isAccessibleForFree: true,

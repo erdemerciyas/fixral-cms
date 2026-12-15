@@ -6,7 +6,7 @@
  * prefers-reduced-motion'da sahneler otomatik dönüş/intro olmadan statik çalışır.
  */
 import { useEffect, useRef, useState } from 'react'
-import type { PartName, SoftwareViz, VizMode } from '@/content/fixral'
+import type { PartName, SoftwareMedia, SoftwareViz, VizMode } from '@/content/fixral'
 import type { PartSceneHandle, PartState } from './three/scenes'
 import type { LaunchDrive } from './three/launch'
 import { FxMark } from './FxLogo'
@@ -151,17 +151,39 @@ export function SoftwareVisual({
   label,
   hud,
   gaugeLabels,
+  media,
+  name,
 }: {
   viz: SoftwareViz
   label: string
   hud?: string
   gaugeLabels?: { rpm: string; speed: string; coolant: string; volt: string }
+  media?: SoftwareMedia
+  name?: string
 }) {
+  if (viz === 'game') return <GameVisual label={label} media={media} name={name} hud={hud} />
   if (viz === 'split') return <SplitVisual label={label} hud={hud} />
   if (viz === 'toolpath') return <ToolpathVisual label={label} />
   if (viz === 'flow') return <FlowVisual label={label} />
   return <GaugeVisual label={label} labels={gaugeLabels ?? { rpm: 'RPM', speed: 'KM/H', coolant: '°C', volt: 'V' }} />
 }
+
+/** Oyun: kapak görseli + simge + ad (three.js yok; görsel panelden değişir, adres herhangi bir alan adı olabilir) */
+/* eslint-disable @next/next/no-img-element */
+function GameVisual({ label, media, name, hud }: { label: string; media?: SoftwareMedia; name?: string; hud?: string }) {
+  return (
+    <div className="fx-sw-viz fx-sw-viz--game" role="img" aria-label={label}>
+      {media?.cover && <img className="fx-game__cover" src={media.cover} alt="" loading="lazy" decoding="async" />}
+      <div className="fx-game__mark" aria-hidden="true">
+        {media?.icon && <img src={media.icon} alt="" width={64} height={64} loading="lazy" decoding="async" />}
+        {name && <span>{name}</span>}
+      </div>
+      {hud && <span className="fx-sw-hud fx-mono">{hud}</span>}
+    </div>
+  )
+}
+
+/* eslint-enable @next/next/no-img-element */
 
 function SplitVisual({ label, hud }: { label: string; hud?: string }) {
   const { ref } = useMount(async (el) => {

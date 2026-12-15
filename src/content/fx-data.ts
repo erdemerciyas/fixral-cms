@@ -150,7 +150,7 @@ export function catalogServices(): FxService[] {
 }
 
 export function catalogSoftware(): FxSoftware[] {
-  return SOFTWARE.map((s, i) => ({ ...s, services: [...s.services], isActive: true, order: i + 1, text: { tr: { ...s.text.tr } } }))
+  return SOFTWARE.map((s, i) => ({ ...s, services: [...s.services], media: s.media ? structuredClone(s.media) : undefined, isActive: true, order: i + 1, text: { tr: { ...s.text.tr } } }))
 }
 
 /* ----------------------------------------------------------------- Birleştirme */
@@ -276,7 +276,8 @@ export function normalizeSoftware(stored: unknown): FxSoftware[] | null {
       text: { tr: emptySwText() },
     }
     const merged = mergeDeep(def, raw) as FxSoftware
-    merged.viz = (['split', 'toolpath', 'flow', 'gauge'] as const).includes(merged.viz) ? merged.viz : 'toolpath'
+    merged.viz = (['split', 'toolpath', 'flow', 'gauge', 'game'] as const).includes(merged.viz) ? merged.viz : 'toolpath'
+    merged.featured = typeof raw.featured === 'boolean' ? raw.featured : def.featured === true
     merged.url = typeof raw.url === 'string' ? raw.url.trim() || undefined : def.url
     merged.version = typeof raw.version === 'string' ? raw.version.trim() || undefined : def.version
     merged.order = typeof raw.order === 'number' ? raw.order : i + 1

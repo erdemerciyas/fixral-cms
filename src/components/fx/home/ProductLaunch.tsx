@@ -63,7 +63,7 @@ export default function ProductLaunch({ lang }: { lang: string }) {
   const { t } = useAppTranslations('fx')
   const fx = useFx(lang)
   // Yalnız tarayıcıda açılan uygulamalar (firmware gibi url'si olmayanlar hariç)
-  const items = fx.software.filter((s) => s.url && s.viz !== 'gauge').slice(0, 3)
+  const items = fx.software.filter((s) => s.url && s.viz !== 'gauge' && s.viz !== 'game').slice(0, 3)
   if (!items.length) return null
   const layout = items.length === 3 ? 'fx-launch__grid--trio' : items.length === 1 ? 'fx-launch__grid--solo' : ''
   return (

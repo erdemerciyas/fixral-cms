@@ -55,7 +55,7 @@ function useScene<T extends { dispose: () => void }>(factory: (el: HTMLDivElemen
 
 /* ------------------------------------------------------------------ Video */
 
-function YouTubeLite({ id, title, start = 0, playing, onPlay, vertical }: { id: string; title: string; start?: number; playing: boolean; onPlay: () => void; vertical?: boolean }) {
+export function YouTubeLite({ id, title, start = 0, playing, onPlay, vertical }: { id: string; title: string; start?: number; playing: boolean; onPlay: () => void; vertical?: boolean }) {
   return (
     <div className={`fx-spl-player ${vertical ? 'fx-spl-player--short' : ''}`}>
       {playing ? (

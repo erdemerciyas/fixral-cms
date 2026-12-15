@@ -18,6 +18,8 @@ import { QuoteBand, SoftwareCard, useSoftwareLabels } from '@/components/fx/home
 import { flowClass } from '@/components/services/FxServicesViews'
 import { SplitterShowcase, SplitterVideoSection } from './SplitterShowcase'
 import { SPLITTER_SLUG } from '@/content/splitter-showcase'
+import { GEAR_CLASH_SLUG } from '@/content/gear-clash-showcase'
+import { GameEras, SoftwareGallery, SoftwareVideos, SoftwareWallpaper } from './SoftwareMediaShowcase'
 
 const statusLine = (sw: FxSoftware, status: string) => [status, sw.version ? `v${sw.version}` : ''].filter(Boolean).join(' · ')
 
@@ -71,7 +73,7 @@ export function SoftwareIndexView({ lang }: { lang: string }) {
             const id = `fx-sw-${sw.slug}`
             return (
               <article key={sw.slug} className={`fx-sw-row ${i % 2 ? 'fx-sw-row--flip' : ''}`} aria-labelledby={id}>
-                <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} />
+                <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} media={sw.media} name={sw.name} />
                 <div className="fx-sw-row__body">
                   <div className="fx-sw-card__top">
                     <span className="fx-eyebrow">{tx.kicker}</span>
@@ -147,13 +149,15 @@ export function SoftwareDetailView({ lang, slug }: { lang: string; slug: string 
         crumbs={[c.home, c.software, { label: sw.name, href: softwareHref(lang, sw) }]}
         aside={
           <>
-            <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} />
+            <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} media={sw.media} name={sw.name} />
             <SoftwareLinks sw={sw} />
           </>
         }
       />
 
       {showcase && <SplitterVideoSection />}
+      {!showcase && <SoftwareVideos sw={sw} />}
+      <SoftwareWallpaper sw={sw} />
 
       {tx.features.length > 0 && (
         <section className="fx-sec" aria-labelledby="fx-swd-feat">
@@ -169,13 +173,15 @@ export function SoftwareDetailView({ lang, slug }: { lang: string; slug: string 
       )}
 
       {showcase && <SplitterShowcase />}
+      {sw.slug === GEAR_CLASH_SLUG && <GameEras />}
+      {!showcase && <SoftwareGallery sw={sw} />}
 
       {(flow.length > 0 || tx.facts.length > 0 || related.length > 0) && (
         <section className={`fx-sec ${showcase ? 'fx-sec--tight' : 'fx-sec--alt'}`}>
           <div className="fx-wrap">
             {flow.length > 0 && (
               <div className="fx-block">
-                <h2>{t('software.how')}</h2>
+                <h2>{t(sw.viz === 'game' ? 'software.howGame' : 'software.how')}</h2>
                 <div className="fx-block__body">
                   <ol className={flowClass(flow.length)}>
                     {flow.map(([a, b], n) => <li key={n}><b>{a}</b><span>{b}</span></li>)}

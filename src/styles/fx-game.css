@@ -1,0 +1,83 @@
+/* Anasayfa manşeti (FeaturedLaunch) + oyun ürün sayfası medya blokları (SoftwareMediaShowcase) */
+
+/* ---------------------------------------------------------------- Manşet */
+.fx-feature { position: relative; isolation: isolate; overflow: hidden; background: #0B111D; border-bottom: 1px solid var(--fx-line); color: #F3F4F6; }
+.fx-feature__track { display: grid; }
+.fx-feature__slide { grid-area: 1 / 1; position: relative; isolation: isolate; opacity: 0; visibility: hidden; transition: opacity .7s var(--fx-ease), visibility .7s; }
+.fx-feature__slide[data-active] { opacity: 1; visibility: visible; }
+.fx-feature__slide::before { content: ''; position: absolute; inset: 0; z-index: -1; background:
+  linear-gradient(90deg, rgba(8,12,20,.95) 0%, rgba(8,12,20,.84) 34%, rgba(8,12,20,.34) 66%, rgba(8,12,20,.12) 100%),
+  linear-gradient(0deg, rgba(8,12,20,.85) 0%, rgba(8,12,20,0) 32%); }
+.fx-feature__bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; transform: scale(1.06); transition: transform 9s linear; }
+.fx-feature__slide[data-active] .fx-feature__bg { transform: scale(1); }
+.fx-feature__in { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 32px; align-items: center; min-height: clamp(440px, 46vw, 600px); padding-block: clamp(48px, 6vw, 88px); }
+.fx-feature__copy { display: grid; gap: 18px; align-content: center; min-width: 0; }
+.fx-feature .fx-eyebrow { color: #FDBA74; }
+.fx-feature__title { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 20px); }
+.fx-feature__icon { width: clamp(56px, 6vw, 80px); height: auto; aspect-ratio: 1; border-radius: 22%; box-shadow: 0 16px 36px -12px rgba(249,115,22,.55), 0 0 0 1px rgba(255,255,255,.12); flex: none; }
+.fx-feature__title h2 { margin: 0; font-family: var(--fx-f-display); font-weight: 700; font-size: clamp(34px, 4.8vw, 64px); line-height: 1.02; letter-spacing: -0.02em; color: #fff; text-wrap: balance; }
+.fx-feature__tagline { margin: 0; max-width: 44ch; font-size: clamp(18px, 1.8vw, 23px); line-height: 1.4; color: #E5E7EB; text-wrap: balance; }
+.fx-feature__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fx-feature__chips li { padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); backdrop-filter: blur(6px); font-family: var(--fx-f-mono); font-size: 12px; line-height: 16px; letter-spacing: .04em; color: #E5E7EB; white-space: nowrap; }
+.fx-feature__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 4px; }
+.fx-feature__ctas svg { width: 16px; height: 16px; }
+.fx-feature__status { color: #9CA3AF; }
+.fx-feature__phones { position: relative; display: flex; justify-content: center; align-items: center; min-width: 0; }
+.fx-feature__phone { width: clamp(150px, 14vw, 200px); aspect-ratio: 320 / 694; border-radius: 28px; border: 6px solid #0F1522; box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 36px 70px -24px rgba(0,0,0,.8); overflow: hidden; background: #000; transform: rotate(-4deg) translateY(-12px); }
+.fx-feature__phone img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fx-feature__phones--2 .fx-feature__phone + .fx-feature__phone { margin-left: -28px; transform: rotate(5deg) translateY(36px); }
+.fx-feature__wall { display: block; justify-self: end; width: 100%; max-width: 620px; border-radius: var(--fx-r-lg); overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 40px 80px -30px rgba(0,0,0,.85); transform: perspective(1400px) rotateY(-6deg); transition: transform .6s var(--fx-ease); }
+.fx-feature__wall:hover { transform: perspective(1400px) rotateY(0deg); }
+.fx-feature__wall img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.fx-feature__dots { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; gap: 8px; }
+.fx-feature__dots button { width: 28px; height: 4px; padding: 0; border: 0; border-radius: 2px; background: rgba(255,255,255,.3); cursor: pointer; }
+.fx-feature__dots button[aria-pressed='true'] { background: var(--fx-brand-accent); }
+.fx-feature__dots button:focus-visible { outline: 2px solid var(--fx-brand-accent); outline-offset: 4px; }
+@media (max-width: 900px) {
+  .fx-feature__in { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .fx-feature__slide::before { background: linear-gradient(0deg, rgba(8,12,20,.96) 0%, rgba(8,12,20,.86) 55%, rgba(8,12,20,.45) 100%); }
+  .fx-feature__phones { display: none; }
+  .fx-feature__wall { justify-self: stretch; max-width: none; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-feature__slide, .fx-feature__bg, .fx-feature__wall { transition: none; }
+  .fx-feature__wall { transform: none; }
+  .fx-feature__bg { transform: none; }
+}
+
+/* ------------------------------------------------- Kart / ürün sahnesi: oyun */
+.fx-sw-viz--game { background: #0B111D; }
+.fx-sw-viz--game::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,12,20,.82) 0%, rgba(8,12,20,0) 52%); pointer-events: none; }
+.fx-game__cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; transition: transform .8s var(--fx-ease); }
+.fx-sw-card:hover .fx-game__cover, .fx-sw-row:hover .fx-game__cover { transform: scale(1.04); }
+.fx-game__mark { position: absolute; left: 16px; bottom: 14px; z-index: 1; display: flex; align-items: center; gap: 12px; color: #fff; font-family: var(--fx-f-display); font-weight: 700; font-size: clamp(16px, 1.6vw, 22px); line-height: 1.15; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.fx-game__mark img { width: clamp(40px, 4vw, 56px); height: auto; aspect-ratio: 1; border-radius: 22%; box-shadow: 0 8px 20px -8px rgba(0,0,0,.7); }
+.fx-sw-stack .fx-game__mark span { display: none; }
+
+/* --------------------------------------------------- Ürün sayfası: medya */
+.fx-game-video { max-width: 960px; }
+.fx-game-video + .fx-game-shorts { margin-top: 24px; }
+.fx-game-shorts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 260px)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.fx-game-shorts li { display: grid; gap: 10px; min-width: 0; }
+.fx-game-shorts p { margin: 0; font-size: 14px; line-height: 20px; color: var(--fx-ink-muted); }
+@media (max-width: 560px) { .fx-game-shorts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.fx-game-shots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 18px; margin: 0; padding: 4px 4px 12px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+.fx-game-shots li { scroll-snap-align: start; min-width: 0; }
+.fx-game-shots button { display: block; width: 100%; aspect-ratio: 320 / 694; padding: 0; border: 6px solid #0F1522; border-radius: 26px; overflow: hidden; background: #000; cursor: zoom-in; box-shadow: 0 0 0 1px var(--fx-line), 0 20px 40px -24px rgba(0,0,0,.6); transition: transform .4s var(--fx-ease); }
+.fx-game-shots button:hover { transform: translateY(-4px); }
+.fx-game-shots button:focus-visible { outline: 2px solid var(--fx-brand-accent); outline-offset: 3px; }
+.fx-game-shots img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fx-game-shots p { margin: 10px 2px 0; font-size: 14px; line-height: 20px; color: var(--fx-ink-muted); }
+.fx-game-lightbox { width: auto; }
+.fx-game-wall { margin: 0; display: grid; gap: 14px; }
+.fx-game-wall img { display: block; width: 100%; height: auto; border-radius: var(--fx-r-lg); border: 1px solid var(--fx-line); }
+.fx-game-wall figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.fx-game-lightbox img { width: auto; max-width: 96vw; margin-inline: auto; }
+
+.fx-game-eras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.fx-game-eras li { display: grid; grid-template-rows: auto 1fr; min-width: 0; border: 1px solid var(--fx-line); border-radius: var(--fx-r-lg); overflow: hidden; background: var(--fx-bg); }
+.fx-game-eras img { display: block; width: 100%; height: auto; aspect-ratio: 320 / 436; object-fit: cover; }
+.fx-game-eras div { display: grid; gap: 4px; align-content: start; padding: 14px 16px 18px; }
+.fx-game-eras h3 { margin: 0; font-family: var(--fx-f-display); font-size: 19px; line-height: 26px; font-weight: 700; }
+.fx-game-eras p { margin: 0; font-size: 14px; line-height: 20px; color: var(--fx-ink-muted); }
+@media (prefers-reduced-motion: reduce) { .fx-game__cover, .fx-game-shots button { transition: none; } }

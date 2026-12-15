@@ -16,7 +16,7 @@ import { ChipsInput, LOCALE_LABEL, PairRows, TextField } from '@/components/admi
 import { useConfirm } from '@/hooks/use-confirm'
 import { cn } from '@/lib/utils'
 import { FX_LOCALES, emptySwText, type FxSoftware } from '@/content/fx-data'
-import type { FxLocale, SoftwareText, SoftwareViz } from '@/content/fixral'
+import type { FxLocale, SoftwareMedia, SoftwareText, SoftwareViz } from '@/content/fixral'
 
 export interface ServiceOption { value: string; label: string; slug: string }
 
@@ -25,11 +25,13 @@ export const VIZ_INFO: Record<SoftwareViz, { label: string; desc: string }> = {
   toolpath: { label: 'Takım yolu animasyonu', desc: 'Freze takım yolu çizilir (ör. Router Studio).' },
   flow: { label: 'Rüzgâr tüneli sahnesi', desc: 'Gövde çevresinde akım çizgileri akar (ör. CFD Simulator).' },
   gauge: { label: 'Yuvarlak gösterge', desc: 'Gösterge ibresi döner (ör. OBD-II ekranı).' },
+  game: { label: 'Kapak görseli (oyun)', desc: 'Medya sekmesindeki kapak, simge ve ad gösterilir (ör. Gear Clash).' },
 }
-const VIZ_KEYS: SoftwareViz[] = ['split', 'toolpath', 'flow', 'gauge']
+const VIZ_KEYS: SoftwareViz[] = ['split', 'toolpath', 'flow', 'gauge', 'game']
 
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const URL_RE = /^https?:\/\/\S+$/i
+const IMG_RE = /^(https?:\/\/|\/)\S+$/i
 
 export function slugify(s: string) {
   const map: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', ñ: 'n', á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u' }
@@ -41,7 +43,7 @@ export const emptySoftware = (order: number): FxSoftware => ({
   text: { tr: emptySwText() },
 })
 
-export type SoftwareErrors = Partial<Record<'slug' | 'name' | 'repo' | 'url', string>>
+export type SoftwareErrors = Partial<Record<'slug' | 'name' | 'repo' | 'url' | 'cover', string>>
 
 export function validateSoftware(sw: FxSoftware, otherSlugs: string[]): SoftwareErrors {
   const e: SoftwareErrors = {}
@@ -51,9 +53,12 @@ export function validateSoftware(sw: FxSoftware, otherSlugs: string[]): Software
   else if (!SLUG_RE.test(slug)) e.slug = 'Yalnız küçük harf, rakam ve tek tire (ör. router-studio).'
   else if (otherSlugs.includes(slug)) e.slug = 'Bu slug başka bir yazılımda kullanılıyor.'
   if (!sw.name.trim()) e.name = 'Ad gerekli.'
-  if (!sw.repo.trim()) e.repo = 'Depo adresi gerekli (sitede "GitHub" düğmesi her zaman görünür).'
-  else if (!URL_RE.test(sw.repo.trim())) e.repo = 'https:// ile başlayan bir adres girin.'
+  if (sw.repo.trim() && !URL_RE.test(sw.repo.trim())) e.repo = 'https:// ile başlayan bir adres girin.'
   if (sw.url && sw.url.trim() && !URL_RE.test(sw.url.trim())) e.url = 'https:// ile başlayan bir adres girin.'
+  const cover = sw.media?.cover?.trim() ?? ''
+  if (sw.featured && !cover) e.cover = 'Anasayfa manşeti için kapak görseli gerekli (Medya sekmesi).'
+  else if (cover && !IMG_RE.test(cover)) e.cover = 'Kapak görseli https:// ya da / ile başlamalı.'
+  if (sw.viz === 'game' && !cover && !e.cover) e.cover = 'Kapak görseli sahnesi için kapak görseli gerekli (Medya sekmesi).'
   return e
 }
 
@@ -72,7 +77,7 @@ interface EditorProps {
 export function SoftwareEditor({ open, initial, isNew, otherSlugs, catalogSlugs, services, servicesLoading, onClose, onApply }: EditorProps) {
   const { confirm } = useConfirm()
   const [draft, setDraft] = React.useState<FxSoftware | null>(initial)
-  const [tab, setTab] = React.useState<'general' | FxLocale>('general')
+  const [tab, setTab] = React.useState<'general' | 'media' | FxLocale>('general')
   const [showErrors, setShowErrors] = React.useState(false)
   const [src, setSrc] = React.useState(initial)
   if (src !== initial) {
@@ -89,6 +94,7 @@ export function SoftwareEditor({ open, initial, isNew, otherSlugs, catalogSlugs,
   const err = (k: keyof SoftwareErrors) => (showErrors || (k === 'slug' && draft?.slug) ? errors[k] ?? null : null)
 
   const set = <K extends keyof FxSoftware>(k: K, v: FxSoftware[K]) => setDraft((d) => (d ? { ...d, [k]: v } : d))
+  const setMedia = <K extends keyof SoftwareMedia>(k: K, v: SoftwareMedia[K]) => setDraft((d) => (d ? { ...d, media: { ...d.media, [k]: v } } : d))
   const setText = <K extends keyof SoftwareText>(l: FxLocale, k: K, v: SoftwareText[K]) =>
     setDraft((d) => (d ? { ...d, text: { ...d.text, [l]: { ...d.text[l], [k]: v } } } : d))
 
@@ -102,8 +108,8 @@ export function SoftwareEditor({ open, initial, isNew, otherSlugs, catalogSlugs,
 
   const apply = (andSave: boolean) => {
     if (!draft) return
-    if (hasErrors) { setShowErrors(true); setTab('general'); return }
-    onApply({ ...draft, slug: draft.slug.trim(), name: draft.name.trim(), repo: draft.repo.trim(), url: (draft.url ?? '').trim(), version: (draft.version ?? '').trim() }, andSave)
+    if (hasErrors) { setShowErrors(true); setTab(Object.keys(errors).some((k) => k !== 'cover') ? 'general' : 'media'); return }
+    onApply({ ...draft, media: cleanMedia(draft.media), slug: draft.slug.trim(), name: draft.name.trim(), repo: draft.repo.trim(), url: (draft.url ?? '').trim(), version: (draft.version ?? '').trim() }, andSave)
   }
 
   const isCatalog = !!draft && catalogSlugs.includes(draft.slug.trim())
@@ -127,6 +133,10 @@ export function SoftwareEditor({ open, initial, isNew, otherSlugs, catalogSlugs,
                   <TabsTrigger value="general">
                     Genel
                     {showErrors && hasErrors && <span className="ml-1.5 size-1.5 rounded-full bg-destructive" aria-label="hatalı alan var" />}
+                  </TabsTrigger>
+                  <TabsTrigger value="media">
+                    Medya · manşet
+                    {showErrors && errors.cover && <span className="ml-1.5 size-1.5 rounded-full bg-destructive" aria-label="hatalı alan var" />}
                   </TabsTrigger>
                   {FX_LOCALES.map((l) => (
                     <TabsTrigger key={l} value={l} className="gap-2">
@@ -160,7 +170,7 @@ export function SoftwareEditor({ open, initial, isNew, otherSlugs, catalogSlugs,
                   <TextField label="Sürüm" value={draft.version ?? ''} onChange={(v) => set('version', v)} placeholder="2.0.0" hint="İsteğe bağlı; durum satırında “v2.0.0” olarak görünür." />
                   <SwitchRow label="Sitede göster" desc="Kapalıyken yazılım listede ve sitede görünmez." checked={draft.isActive} onChange={(v) => set('isActive', v)} />
                   <TextField label="Canlı uygulama adresi" type="url" inputMode="url" value={draft.url ?? ''} onChange={(v) => set('url', v)} placeholder="https://…" invalid={err('url')} hint="İsteğe bağlı; doluysa “Uygulamayı aç” düğmesi görünür." />
-                  <TextField label="Kaynak kod deposu (GitHub)" required type="url" inputMode="url" value={draft.repo} onChange={(v) => set('repo', v)} placeholder="https://github.com/…" invalid={err('repo')} />
+                  <TextField label="Kaynak kod deposu (GitHub)" hint="İsteğe bağlı; boşsa sitede GitHub düğmesi ve bağlantısı görünmez." type="url" inputMode="url" value={draft.repo} onChange={(v) => set('repo', v)} placeholder="https://github.com/…" invalid={err('repo')} />
                 </div>
 
                 <fieldset>
@@ -203,6 +213,51 @@ export function SoftwareEditor({ open, initial, isNew, otherSlugs, catalogSlugs,
                 </fieldset>
               </TabsContent>
 
+              <TabsContent value="media" className="mt-5 space-y-6">
+                <SwitchRow
+                  label="Anasayfa manşeti"
+                  desc="Açıkken anasayfada hero'nun hemen altında kapak görseliyle büyük bir manşet olarak gösterilir. Birden çok yazılımda açıksa manşet slayt olarak döner."
+                  checked={!!draft.featured}
+                  onChange={(v) => set('featured', v)}
+                />
+                <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_200px]">
+                  <TextField
+                    label="Kapak görseli"
+                    mono
+                    value={draft.media?.cover ?? ''}
+                    onChange={(v) => setMedia('cover', v)}
+                    placeholder="https://res.cloudinary.com/…"
+                    invalid={showErrors || draft.featured ? errors.cover ?? null : null}
+                    hint="Manşetin arka planı ve “Kapak görseli” sahnesi. Yatay, en az 1600 px genişlik önerilir. Görseli Medya kütüphanesinden (Cloudinary) yükleyip adresini buraya yapıştırın."
+                  />
+                  <ImagePreview src={draft.media?.cover} alt="Kapak önizlemesi" wide />
+                  <TextField label="Simge" mono value={draft.media?.icon ?? ''} onChange={(v) => setMedia('icon', v)} placeholder="https://res.cloudinary.com/…/icon" hint="Kare, en az 256 px. Manşette ve kartta adın yanında görünür." />
+                  <ImagePreview src={draft.media?.icon} alt="Simge önizlemesi" />
+                  <TextField label="Paylaşım görseli (Open Graph)" mono value={draft.media?.share ?? ''} onChange={(v) => setMedia('share', v)} placeholder="https://res.cloudinary.com/…/og.jpg" hint="1200 × 630. Boşsa kapak görseli kullanılır." />
+                  <ImagePreview src={draft.media?.share} alt="Paylaşım görseli önizlemesi" wide />
+                  <TextField label="Duvar kağıdı / afiş" mono value={draft.media?.wallpaper ?? ''} onChange={(v) => setMedia('wallpaper', v)} placeholder="https://res.cloudinary.com/…/wallpaper.png" hint="Manşetin sağında büyük görsel olarak görünür (yoksa ilk iki ekran görüntüsü); ürün sayfasında indirilebilir. 3:2 yatay önerilir." />
+                  <ImagePreview src={draft.media?.wallpaper} alt="Duvar kağıdı önizlemesi" wide />
+                </div>
+                <PairRows
+                  legend="Ekran görüntüleri"
+                  labels={['Görsel adresi', 'Açıklama']}
+                  placeholders={['https://res.cloudinary.com/…/screen', 'Ana menü']}
+                  rows={draft.media?.gallery ?? []}
+                  onChange={(r) => setMedia('gallery', r)}
+                  addLabel="Görüntü ekle"
+                  hint="Ürün sayfasında telefon çerçeveli şerit olarak görünür; ilk ikisi manşette de kullanılır. Dikey (telefon) görüntüler önerilir."
+                />
+                <PairRows
+                  legend="YouTube videoları"
+                  labels={['YouTube adresi', 'Başlık']}
+                  placeholders={['https://www.youtube.com/watch?v=…', 'Oynanış fragmanı']}
+                  rows={draft.media?.videos ?? []}
+                  onChange={(r) => setMedia('videos', r)}
+                  addLabel="Video ekle"
+                  hint="watch?v=, youtu.be/ ya da shorts/ adresi olabilir. Ürün sayfasında video oynatıcı olarak görünür."
+                />
+              </TabsContent>
+
               {FX_LOCALES.map((l) => {
                 const t = draft.text[l]
                 return (
@@ -237,6 +292,23 @@ export function SoftwareEditor({ open, initial, isNew, otherSlugs, catalogSlugs,
         )}
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** Boş satırları ve boşlukları ayıklar; tamamen boş medya kaydı gönderilmez */
+function cleanMedia(m: SoftwareMedia | undefined): SoftwareMedia | undefined {
+  if (!m) return undefined
+  const pairs = (r?: [string, string][]) => (r ?? []).map(([a, b]) => [a.trim(), b.trim()] as [string, string]).filter(([a]) => a)
+  return { cover: m.cover?.trim() ?? '', icon: m.icon?.trim() ?? '', share: m.share?.trim() ?? '', wallpaper: m.wallpaper?.trim() ?? '', gallery: pairs(m.gallery), videos: pairs(m.videos) }
+}
+
+function ImagePreview({ src, alt, wide }: { src?: string; alt: string; wide?: boolean }) {
+  const ok = !!src && IMG_RE.test(src.trim())
+  return (
+    <div className={cn('flex items-center justify-center self-start overflow-hidden rounded-md border border-dashed bg-muted/40 md:mt-6', wide ? 'aspect-[16/9]' : 'aspect-square max-w-[120px]')}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {ok ? <img src={src!.trim()} alt={alt} className="size-full object-cover" /> : <span className="text-xs text-muted-foreground">Önizleme yok</span>}
+    </div>
   )
 }
 

@@ -382,15 +382,16 @@
     "software": {
       "eyebrow": "Yeni · Yazılımlar",
       "title": "Atölyede kullandığımız araçları herkese açtık.",
-      "lede": "İkisi tarayıcıda çalışır, kurulum ya da hesap istemez. Üçüncüsü ESP32-S3 için açık kaynak bir firmware.",
+      "lede": "Yeni mobil strateji oyunumuz Gear Clash, tarayıcıda çalışan üç mühendislik aracı ve ESP32-S3 için açık kaynak bir firmware.",
       "details": "Ayrıntılar",
       "open": "Uygulamayı aç",
       "github": "GitHub",
       "pageEyebrow": "FIXRAL yazılımları",
       "pageTitle": "Atölyenin araçları, herkesin tarayıcısında.",
-      "pageLede": "Baskı, CNC ve araç elektroniği işlerinde kendi ihtiyacımız için yazdığımız araçlar. Ücretsiz kullanabilir, GitHub üzerinden takip edebilirsiniz.",
+      "pageLede": "Baskı, CNC ve araç elektroniği işlerinde kendi ihtiyacımız için yazdığımız araçlar ve aynı ekibin geliştirdiği mobil oyun Gear Clash. Araçları ücretsiz kullanabilir, GitHub üzerinden takip edebilirsiniz.",
       "features": "Özellikler",
       "how": "Nasıl çalışır",
+      "howGame": "Nasıl oynanır",
       "tech": "Teknik bilgiler",
       "source": "Kaynak: GitHub README",
       "relatedServices": "İlgili hizmetler",
@@ -402,7 +403,15 @@
       "toolpathLabel": "FX işaretinin cep ve kontur takım yolunun çizilmesi",
       "flowLabel": "Rüzgâr tünelinde bir gövdenin çevresinden akan akım çizgileri ve yüzey basıncı",
       "gaugeLabel": "Yuvarlak ekranda devir göstergesi",
+      "gameLabel": "Oyunun kapak görseli: dişlilerle çevrili savaş alanı",
       "build": "YAZICI HACMİ 256 × 256 × 256 mm"
+    },
+    "featured": {
+      "label": "Manşet: yeni ürünler",
+      "badge": "Yeni",
+      "ctaGame": "Oyunu keşfet",
+      "chipsLabel": "{name} öne çıkanlar",
+      "slidesLabel": "Manşet seçimi"
     },
     "launch": {
       "eyebrow": "Hızlı erişim · Ücretsiz araçlar",
