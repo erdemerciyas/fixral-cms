@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import PageSetting from '@/models/PageSetting';
+import { withFxRevalidate } from '@/lib/fx-revalidate';
+import { sanitizePageInput } from '@/lib/page-i18n';
 
 /**
  * GET /api/admin/pages/[id] - Get single page setting
@@ -40,7 +42,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ id: stri
 /**
  * PUT /api/admin/pages/[id] - Update page setting
  */
-export async function PUT(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+async function PUT__handler(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
@@ -52,7 +54,9 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
       );
     }
 
-    const body = await req.json();
+    // Beyaz liste + doğrulama: yalnız bilinen alanlar, düz metin, güvenli yol, temiz config.i18n
+    const body = sanitizePageInput(await req.json());
+    delete body.pageId;
     const page = await PageSetting.findByIdAndUpdate(
       params.id,
       { ...body, updatedAt: new Date() },
@@ -79,7 +83,7 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ id: strin
 /**
  * DELETE /api/admin/pages/[id] - Delete page setting
  */
-export async function DELETE(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+async function DELETE__handler(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
@@ -109,3 +113,7 @@ export async function DELETE(_req: NextRequest, props: { params: Promise<{ id: s
     );
   }
 }
+
+export const PUT = withFxRevalidate(PUT__handler);
+
+export const DELETE = withFxRevalidate(DELETE__handler);

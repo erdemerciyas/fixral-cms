@@ -5,11 +5,18 @@ import { rateLimit, getClientIP, RATE_LIMITS } from '@/lib/rate-limit';
 import { SecurityHeaders, getPageType } from '@/lib/security-headers';
 import { logger } from '@/core/lib/logger';
 
-const locales = ['tr'];
+const locales = ['tr', 'en'];
 const defaultLocale = 'tr';
 
+// Dile göre yanlış/eski bölüm adları kalıcı olarak doğru adrese yönlenir
 const LOCALIZED_ROUTE_MAP: Record<string, Record<string, string>> = {
-  tr: { noticias: 'haberler' },
+  tr: { noticias: 'haberler', news: 'haberler' },
+  en: { noticias: 'news', haberler: 'news' },
+};
+
+// Herkese açık adres → dosya sistemindeki rota (İngilizce /en/news → [lang]/haberler)
+const LOCALIZED_REWRITE_MAP: Record<string, Record<string, string>> = {
+  en: { news: 'haberler' },
 };
 
 let pageSettingsCache: { data: PageSetting[]; timestamp: number } | null = null;
@@ -217,6 +224,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // --- i18n: redirect locale-less public pages to default locale ---
+  let rewriteUrl: URL | null = null;
   if (!pathname.startsWith('/api') && !pathname.startsWith('/admin')) {
     const pathnameIsMissingLocale = locales.every(
       (locale) => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`
@@ -241,6 +249,14 @@ export async function proxy(request: NextRequest) {
         newUrl.search = request.nextUrl.search;
         return NextResponse.redirect(newUrl, 301);
       }
+
+      // Dile özel bölüm adı dosya sistemindeki rotaya iç yönlendirilir (/en/news → /en/haberler)
+      const target = LOCALIZED_REWRITE_MAP[lang]?.[routeSegment];
+      if (target) {
+        segments[2] = target;
+        rewriteUrl = new URL(segments.join('/'), request.url);
+        rewriteUrl.search = request.nextUrl.search;
+      }
     }
 
     // Page access control
@@ -251,12 +267,15 @@ export async function proxy(request: NextRequest) {
   }
 
   // --- Build response with security headers ---
-  const response = NextResponse.next();
+  const response = rewriteUrl ? NextResponse.rewrite(rewriteUrl) : NextResponse.next();
 
   // Set locale header for root layout to use in <html lang>
   const segments = pathname.split('/');
   const detectedLocale = segments.length >= 2 && locales.includes(segments[1]) ? segments[1] : defaultLocale;
   response.headers.set('x-locale', detectedLocale);
+  if (!pathname.startsWith('/api') && !pathname.startsWith('/admin')) {
+    response.headers.set('Content-Language', detectedLocale);
+  }
 
   response.headers.set('X-RateLimit-Limit', RATE_LIMITS[rateLimitType].limit.toString());
   response.headers.set('X-RateLimit-Remaining', rateLimitResult.remaining.toString());

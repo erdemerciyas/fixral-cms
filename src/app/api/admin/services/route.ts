@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import Service from '@/models/Service';
 import slugify from 'slugify';
 import { withFxRevalidate } from '@/lib/fx-revalidate';
+import { withCleanTranslations } from '@/lib/translations-sanitize';
 
 /**
  * GET /api/admin/services - List all services for admin
@@ -46,7 +47,8 @@ async function POST__handler(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    // translations (tr/en…) beyaz liste + sanitize
+    const body = withCleanTranslations(await req.json());
 
     if (!body.title?.trim()) {
       return NextResponse.json(

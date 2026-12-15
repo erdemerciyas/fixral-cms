@@ -14,6 +14,7 @@ import ProjectModal from './features/ProjectModal';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { locales } from '@/i18n';
 import { useAppTranslations } from '@/hooks/useAppTranslations';
+import { pageLabel } from '@/lib/page-i18n';
 
 interface SiteSettings {
   siteName: string;
@@ -36,9 +37,17 @@ interface PageSetting {
   isActive: boolean;
   showInNavigation: boolean;
   order: number;
+  config?: unknown;
 }
 
-type HeaderNavLink = { href: string; label: string; icon: unknown; pageId?: string; isExternal?: boolean };
+/** labelEn: İngilizce menü adı (panel → Sayfalar → İngilizce ad; boşsa varsayılan) */
+type HeaderNavLink = { href: string; label: string; labelEn?: string; icon: unknown; pageId?: string; isExternal?: boolean };
+
+/** Varsayılan İngilizce menü adları (sayfa kimliğine göre) */
+const EN_LABELS: Record<string, string> = {
+  home: 'Home', services: 'Services', software: 'Software', 'fx-3d': 'FX 3D', portfolio: 'Projects',
+  news: 'News', videos: 'Videos', contact: 'Contact',
+};
 
 function getDefaultNavLinks(): HeaderNavLink[] {
   return [
@@ -50,7 +59,7 @@ function getDefaultNavLinks(): HeaderNavLink[] {
     { href: '/haberler', label: 'Haberler', pageId: 'news', icon: null },
     { href: '/videos', label: 'Videolar', pageId: 'videos', icon: null },
     { href: '/contact', label: 'İletişim', pageId: 'contact', icon: null },
-  ];
+  ].map((l) => ({ ...l, labelEn: EN_LABELS[l.pageId] }));
 }
 
 /* Yazılımlar sayfası (redesign 2026) sayfa ayarlarında henüz yoksa menüye
@@ -58,7 +67,7 @@ function getDefaultNavLinks(): HeaderNavLink[] {
  * (pageId: 'software') oradaki sıra ve görünürlük geçerli olur. */
 function withSoftwareLink(links: HeaderNavLink[]): HeaderNavLink[] {
   if (links.some((l) => l.pageId === 'software' || l.href === '/software')) return links;
-  const soft: HeaderNavLink = { href: '/software', label: 'Yazılımlar', pageId: 'software', icon: null };
+  const soft: HeaderNavLink = { href: '/software', label: 'Yazılımlar', labelEn: EN_LABELS.software, pageId: 'software', icon: null };
   const i = links.findIndex((l) => l.pageId === 'services' || l.href === '/services');
   const out = links.slice();
   out.splice(i >= 0 ? i + 1 : out.length, 0, soft);
@@ -68,7 +77,7 @@ function withSoftwareLink(links: HeaderNavLink[]): HeaderNavLink[] {
 /* FX 3D (Cults3D modelleri) aynı kuralla Yazılımlar'ın arkasına eklenir. */
 function withFx3dLink(links: HeaderNavLink[]): HeaderNavLink[] {
   if (links.some((l) => l.pageId === 'fx-3d' || l.href === '/fx-3d')) return links;
-  const fx3d: HeaderNavLink = { href: '/fx-3d', label: 'FX 3D', pageId: 'fx-3d', icon: null };
+  const fx3d: HeaderNavLink = { href: '/fx-3d', label: 'FX 3D', labelEn: EN_LABELS['fx-3d'], pageId: 'fx-3d', icon: null };
   const i = links.findIndex((l) => l.pageId === 'software' || l.href === '/software');
   const out = links.slice();
   out.splice(i >= 0 ? i + 1 : out.length, 0, fx3d);
@@ -176,6 +185,7 @@ const Header: React.FC = () => {
             .map((page: PageSetting) => ({
               href: page.path.startsWith('http') || page.path.startsWith('/') ? page.path : `/${page.path}`,
               label: page.title,
+              labelEn: pageLabel(page, 'en', EN_LABELS[page.pageId]),
               pageId: page.pageId,
               icon: resolveIcon(page.icon) || getIconForPage(page.pageId),
               isExternal: page.isExternal
@@ -219,10 +229,12 @@ const Header: React.FC = () => {
   const currentLang = (locales as readonly string[]).includes(firstSegment) ? firstSegment : 'tr';
 
   const ROUTE_SEGMENT_MAP: Record<string, Record<string, string>> = {
-    tr: { noticias: 'haberler' },
+    tr: { noticias: 'haberler', news: 'haberler' },
+    en: { noticias: 'news', haberler: 'news' },
   };
 
   const localizedNavLinks = navLinks.map(link => {
+    if (currentLang === 'en' && link.labelEn) link = { ...link, label: link.labelEn };
     if (link.isExternal || link.href.startsWith('http') || link.href.startsWith('mailto:') || link.href.startsWith('tel:')) return link;
     const cleanPath = link.href.startsWith('/') ? link.href : `/${link.href}`;
     if (cleanPath.startsWith(`/${currentLang}/`) || cleanPath === `/${currentLang}`) return link;

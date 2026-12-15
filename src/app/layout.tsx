@@ -11,6 +11,7 @@ import Providers from '../components/Providers'
 import { hasDatabaseUrl } from '../lib/prisma'
 import { getCachedSiteSettings } from '../lib/site-settings'
 import { SITE_URL } from '../lib/seo-utils'
+import { seoDefaults } from '../models/_factory'
 import Script from 'next/script'
 import PageTransitionWrapper from '../components/PageTransitionWrapper';
 
@@ -110,6 +111,7 @@ export async function generateMetadata(): Promise<Metadata> {
         url: `${baseUrl}/tr`,
         siteName: siteSettings.siteName,
         locale: 'tr_TR',
+        alternateLocale: ['en_US'],
         type: 'website',
         images: [
           {
@@ -131,7 +133,8 @@ export async function generateMetadata(): Promise<Metadata> {
       },
       alternates: {
         languages: {
-          'tr-TR': `${baseUrl}/tr`,
+          tr: `${baseUrl}/tr`,
+          en: `${baseUrl}/en`,
           'x-default': `${baseUrl}/tr`,
         },
       },
@@ -211,7 +214,8 @@ export default async function RootLayout({
 
   return (
     // html className yok: React hydrate FOUC/ThemeScope public-theme sınıflarını ezerdi.
-    // scroll-smooth body'de. Tek dil (tr): headers() okunmaz, aksi halde tüm rotalar dinamikleşir (ISR kapanır).
+    // scroll-smooth body'de. headers() okunmaz, aksi halde tüm rotalar dinamikleşir (ISR kapanır);
+    // İngilizce sayfalarda lang özniteliğini [lang]/layout boyamadan önce 'en' yapar.
     <html lang="tr" suppressHydrationWarning>
       <head>
         {/* FOUC önleme: public tema sınıfları CSS'ten önce, senkron yazılır */}
@@ -247,8 +251,15 @@ export default async function RootLayout({
               '@context': 'https://schema.org',
               '@type': 'Organization',
               name: siteName,
-              url: `${SITE_URL}/tr`,
+              url: SITE_URL,
               logo: `${SITE_URL}/logo.png`,
+              description: seoDefaults.description,
+              // Arama motorlarına uzmanlık alanları: tersine mühendislik dahil mühendislik, yazılım, oyun ve interaktif 3D
+              knowsAbout: [
+                'Reverse engineering', '3D scanning', 'CAD modeling', '3D printing', 'CNC machining',
+                'Software development', 'Game development', 'Mobile games', 'Interactive 3D', 'WebGL',
+                '3D visualization', 'Simulation software', 'Embedded systems', 'PCB design', 'Automotive electronics',
+              ],
               ...(sameAs.length > 0 && { sameAs }),
             }).replace(/</g, '\\u003c')
           }}
@@ -261,7 +272,8 @@ export default async function RootLayout({
               '@context': 'https://schema.org',
               '@type': 'WebSite',
               name: siteName,
-              url: `${SITE_URL}/tr`,
+              url: SITE_URL,
+              inLanguage: ['tr-TR', 'en'],
             }).replace(/</g, '\\u003c')
           }}
         />

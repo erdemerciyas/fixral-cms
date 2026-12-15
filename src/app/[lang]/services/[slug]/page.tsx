@@ -5,9 +5,9 @@ import { SchemaMarkup } from '@/lib/schema-markup';
 import { ServiceDetailView } from '@/components/services/FxServicesViews';
 import { clampDescription, getFxText } from '@/components/services/fx-server-text';
 import { DISCIPLINES, SERVICES, toFxLocale } from '@/content/fixral';
-import { findService, serviceAbout } from '@/content/fx-data';
+import { FX_LOCALES, findService, serviceAbout } from '@/content/fx-data';
 import { getFxData } from '@/lib/fx-data-server';
-import { SITE_URL, generateAlternates, generateOgImages } from '@/lib/seo-utils';
+import { SITE_URL, generateAlternates, generateOgImages, inLanguage, ogAlternateLocale, ogLocale } from '@/lib/seo-utils';
 
 export const revalidate = 60;
 // Panelden eklenen yeni hizmetler derleme gerektirmeden yayınlanır
@@ -18,7 +18,7 @@ interface PageProps {
 }
 
 export function generateStaticParams() {
-  return SERVICES.map((s) => ({ lang: 'tr', slug: s.slug }));
+  return FX_LOCALES.flatMap((lang) => SERVICES.map((s) => ({ lang, slug: s.slug })));
 }
 
 /** Panel + katalog birleşik listesinden hizmet (eski slug'lar dahil) */
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const tx = service.text[L];
   const title = `${tx.name} | Fixral`;
   const description = clampDescription([tx.short, tx.lede].filter(Boolean).join(' ') || tx.name);
-  const alternates = generateAlternates(`/tr/services/${service.slug}`);
+  const alternates = generateAlternates(`/services/${service.slug}`, L, { available: service.locales });
   return {
     title,
     description,
@@ -45,7 +45,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url: alternates.canonical,
       type: 'website',
-      locale: 'tr_TR',
+      locale: ogLocale(L),
+      alternateLocale: [ogAlternateLocale(L)],
       images: generateOgImages(service.image, tx.name),
     },
   };
@@ -83,7 +84,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
           serviceType: discName,
           description: tx.lede || tx.short,
           url,
-          inLanguage: 'tr-TR',
+          inLanguage: inLanguage(L),
           ...(about?.image ? { image: about.image } : {}),
           provider: { '@type': 'Organization', name: 'FIXRAL', url: SITE_URL, description: t('svcPage.provider') },
           areaServed: [{ '@type': 'Country', name: 'Turkey' }, { '@type': 'Country', name: 'Spain' }],

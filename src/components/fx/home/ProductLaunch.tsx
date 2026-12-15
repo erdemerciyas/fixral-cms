@@ -9,7 +9,7 @@
 import { useRef } from 'react'
 import Link from 'next/link'
 import { useAppTranslations } from '@/hooks/useAppTranslations'
-import { softwareHref, toFxLocale } from '@/content/fixral'
+import { softwareHref, toFxLocale, softwareName } from '@/content/fixral'
 import type { FxSoftware } from '@/content/fx-data'
 import { useFx } from '../FxData'
 import { LaunchStage } from '../FxVisuals'
@@ -44,7 +44,7 @@ function LaunchTile({ sw, lang }: { sw: FxSoftware; lang: string }) {
           <span className="fx-eyebrow">{tx.kicker}</span>
           <span className="fx-tag">{tx.status}{sw.version ? ` · v${sw.version}` : ''}</span>
         </div>
-        <h3><Link className="fx-launch__link" href={softwareHref(lang, sw)}>{sw.name}</Link></h3>
+        <h3><Link className="fx-launch__link" href={softwareHref(lang, sw)}>{softwareName(sw, toFxLocale(lang))}</Link></h3>
         <p>{tx.tagline}</p>
         <div className="fx-launch__foot">
           <span className="fx-launch__go" aria-hidden="true">{t('launch.details')} <ArrowRight /></span>

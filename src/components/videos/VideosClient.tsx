@@ -106,7 +106,7 @@ function VideoModal({ video, onClose, labels }: { video: Video; onClose: () => v
 export default function VideosClient({ lang }: { lang?: string }) {
   const { t, locale } = useAppTranslations('fx');
   const L = toFxLocale(lang || locale);
-  const dateLocale = 'tr-TR';
+  const dateLocale = L === 'en' ? 'en-US' : 'tr-TR';
 
   const [videos, setVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState(true);

@@ -9,6 +9,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useAppTranslations } from '@/hooks/useAppTranslations'
+import { newsBase, toFxLocale, type FxLocale } from '@/content/fixral'
 import { ArrowRight, ArrowUpRight, SearchIcon, CloseIcon } from '@/components/fx/FxIcons'
 import { WorkPlaceholder } from '@/components/fx/FxCards'
 
@@ -21,7 +22,7 @@ interface ArticleData {
   featuredImage?: { url: string; altText?: string }
   translations?: {
     tr?: { title: string; excerpt: string; content: string; keywords: string[] }
-    es?: { title: string; excerpt: string; content: string; keywords: string[] }
+    en?: { title: string; excerpt: string; content: string; keywords: string[] }
   }
 }
 
@@ -34,7 +35,7 @@ interface NewsListClientProps {
   page: number
   totalPages: number
   allTags: string[]
-  locale?: 'tr'
+  locale?: FxLocale
   loadError?: boolean
 }
 
@@ -76,12 +77,12 @@ export default function NewsListClient({
   page,
   totalPages,
   allTags,
-  locale = 'tr',
+  locale = toFxLocale(lang),
   loadError = false,
 }: NewsListClientProps) {
   const { t } = useAppTranslations('fx')
-  const basePath = `/${lang}/haberler`
-  const dateLocale = 'tr-TR'
+  const basePath = newsBase(lang)
+  const dateLocale = locale === 'en' ? 'en-US' : 'tr-TR'
   const filtered = !!(search || tag)
   const showFeatured = page === 1 && !filtered && articles.length > 0
   const [featured, ...rest] = articles

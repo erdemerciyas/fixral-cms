@@ -14,6 +14,7 @@ export async function revalidateNewsCarousel(): Promise<void> {
   try {
     revalidatePath('/', 'layout');
     revalidatePath('/tr', 'page');
+    revalidatePath('/en', 'page');
 
     revalidateTag('news-carousel', 'max');
     revalidateTag('news-list', 'max');
@@ -29,7 +30,9 @@ export async function revalidateNewsCarousel(): Promise<void> {
  */
 export async function revalidateNewsDetail(slug: string): Promise<void> {
   try {
+    // İngilizce /en/news adresi dosya sisteminde /en/haberler rotasıdır
     revalidatePath(`/tr/haberler/${slug}`, 'page');
+    revalidatePath(`/en/haberler/${slug}`, 'page');
 
     revalidateTag(`news-${slug}`, 'max');
 
@@ -45,6 +48,7 @@ export async function revalidateNewsDetail(slug: string): Promise<void> {
 export async function revalidateNewsListing(): Promise<void> {
   try {
     revalidatePath('/tr/haberler', 'page');
+    revalidatePath('/en/haberler', 'page');
 
     revalidateTag('news-list', 'max');
 

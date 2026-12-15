@@ -3,10 +3,10 @@ import News from '@/models/News';
 import { NewsItem } from '@/types/news';
 import { logger } from '@/core/lib/logger';
 import PageHero from '@/components/common/PageHero';
-import { SITE_URL, generateAlternates, generateOgImages } from '@/lib/seo-utils';
 import { getMessages } from '@/i18n';
 import NewsListClient from '@/components/news/NewsListClient';
 import { getFxData } from '@/lib/fx-data-server';
+import { pageMetadata } from '@/lib/page-seo-server';
 import { toFxLocale } from '@/content/fixral';
 
 interface PageProps {
@@ -18,19 +18,11 @@ interface PageProps {
     }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-    return {
-        title: 'Haberler | Fixral',
-        description: 'Fixral\'dan en son haberler ve duyuruları okuyun',
-        alternates: generateAlternates('/tr/haberler'),
-        openGraph: {
-            title: 'Haberler | Fixral',
-            description: 'Fixral\'dan en son haberler ve duyuruları okuyun',
-            type: 'website',
-            url: `${SITE_URL}/tr/haberler`,
-            images: generateOgImages(undefined, 'Haberler | Fixral'),
-        },
-    };
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+    const { lang } = await params;
+    const messages = (await getMessages(toFxLocale(lang))) as { fx?: { news?: Record<string, string> } };
+    const n = messages.fx?.news || {};
+    return pageMetadata({ pageId: 'news', lang, path: '/haberler', title: n.crumb || 'News', description: n.lede || '' });
 }
 
 const ITEMS_PER_PAGE = 12;
@@ -39,8 +31,11 @@ const ITEMS_PER_PAGE = 12;
 const pickFilled = (o: { eyebrow: string; title: string; lede: string }) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v && v.trim())) as Record<string, string>;
 
+type ListTranslation = { title: string; excerpt: string; content: string; keywords: string[] };
+
 export default async function NewsListPage({ params: paramsPromise, searchParams: searchParamsPromise }: PageProps) {
     const { lang } = await paramsPromise;
+    const L = toFxLocale(lang);
     const searchParams = await searchParamsPromise;
     let view: {
         page: number;
@@ -57,38 +52,34 @@ export default async function NewsListPage({ params: paramsPromise, searchParams
             publishedAt?: string;
             createdAt: string;
             featuredImage?: { url: string; altText?: string };
-            translations: { tr: { title: string; excerpt: string; content: string; keywords: string[] } };
+            translations: Partial<Record<'tr' | 'en', ListTranslation>>;
         }>;
     };
     try {
-        const page = Math.max(1, parseInt(searchParams.page || '1'));
-        const search = searchParams.search || '';
-        const tag = searchParams.tag || '';
+        const page = Math.max(1, parseInt(searchParams.page || '1') || 1);
+        // Arama metni düz metin olarak, sınırlı uzunlukta kullanılır
+        const search = (searchParams.search || '').slice(0, 100).trim();
+        const tag = (searchParams.tag || '').slice(0, 60).trim();
 
-        const query: any = { status: 'published' };
-
-        if (search) {
-            query.$or = [
-                { 'translations.tr.title': { $regex: search, $options: 'i' } },
-                { 'translations.tr.content': { $regex: search, $options: 'i' } },
-                { tags: { $in: [new RegExp(search, 'i')] } },
-            ];
-        }
-
-        if (tag) {
-            query.tags = tag;
-        }
-
-        const total = await News.countDocuments(query);
-        const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
-
-        const articles = (await News.find(query)
+        const all = (await News.find({ status: 'published' })
             .sort({ publishedAt: -1 })
-            .skip((page - 1) * ITEMS_PER_PAGE)
-            .limit(ITEMS_PER_PAGE)
             .lean()) as NewsItem[];
 
-        const allTags = await News.distinct('tags', { status: 'published' });
+        // Bu dilde başlığı girilmiş yazılar listelenir (İngilizce listede yalnız İngilizcesi olanlar)
+        const inLang = all.filter((a) => a.translations?.[L]?.title?.trim());
+        const q = search.toLocaleLowerCase(L === 'en' ? 'en' : 'tr');
+        const matches = inLang.filter((a) => {
+            if (tag && !(a.tags || []).includes(tag)) return false;
+            if (!q) return true;
+            const tx = a.translations[L];
+            const hay = `${tx.title} ${tx.excerpt || ''} ${tx.content || ''} ${(a.tags || []).join(' ')}`.toLocaleLowerCase(L === 'en' ? 'en' : 'tr');
+            return hay.includes(q);
+        });
+
+        const total = matches.length;
+        const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
+        const articles = matches.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
+        const allTags = [...new Set(inLang.flatMap((a) => a.tags || []))];
 
         const serializedArticles = articles.map((a) => ({
             _id: String(a._id),
@@ -96,11 +87,10 @@ export default async function NewsListPage({ params: paramsPromise, searchParams
             tags: a.tags || [],
             publishedAt: a.publishedAt ? new Date(a.publishedAt).toISOString() : undefined,
             createdAt: new Date(a.createdAt).toISOString(),
-            featuredImage: a.featuredImage ? { url: a.featuredImage.url, altText: a.featuredImage.altText } : undefined,
+            // Görsel alt metni panelde tek dilli: İngilizcede yazı başlığı kullanılır
+            featuredImage: a.featuredImage ? { url: a.featuredImage.url, altText: L === 'en' ? a.translations[L].title : a.featuredImage.altText } : undefined,
             translations: {
-                tr: a.translations?.tr
-                    ? { title: a.translations.tr.title, excerpt: a.translations.tr.excerpt, content: '', keywords: [] }
-                    : { title: '', excerpt: '', content: '', keywords: [] },
+                [L]: { title: a.translations[L].title, excerpt: a.translations[L].excerpt || '', content: '', keywords: [] },
             },
         }));
 
@@ -111,13 +101,13 @@ export default async function NewsListPage({ params: paramsPromise, searchParams
         view = { page: 1, search: searchParams.search || '', tag: searchParams.tag || '', total: 0, totalPages: 0, allTags: [], serializedArticles: [], loadError: true };
     }
 
-    const messages = (await getMessages(lang)) as { fx?: { news?: Record<string, string> } };
-    const fxNews = { ...(messages.fx?.news || {}), ...pickFilled((await getFxData()).site.pages.news[toFxLocale(lang)]) };
+    const messages = (await getMessages(L)) as { fx?: { news?: Record<string, string> } };
+    const fxNews = { ...(messages.fx?.news || {}), ...pickFilled((await getFxData()).site.pages.news[L]) };
 
     return (
       <div className="min-h-dvh bg-background">
         <PageHero
-          title={fxNews.title || 'Atölyeden haberler.'}
+          title={fxNews.title || ''}
           description={fxNews.lede || ''}
           badge={fxNews.eyebrow}
           showButton={false}
@@ -126,8 +116,8 @@ export default async function NewsListPage({ params: paramsPromise, searchParams
 
         <NewsListClient
           articles={view.serializedArticles}
-          lang={lang}
-          locale="tr"
+          lang={L}
+          locale={L}
           search={view.search}
           tag={view.tag}
           total={view.total}

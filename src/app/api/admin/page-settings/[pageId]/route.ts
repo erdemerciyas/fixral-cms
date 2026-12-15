@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '../../../../../lib/auth';
 import PageSetting from '../../../../../models/PageSetting';
 import { withFxRevalidate } from '@/lib/fx-revalidate';
+import { sanitizePageInput } from '@/lib/page-i18n';
 
 // GET - Belirli bir sayfanın ayarlarını getir
 export async function GET(request: NextRequest, props: { params: Promise<{ pageId: string }> }) {
@@ -42,7 +43,7 @@ async function PUT__handler(request: NextRequest, props: { params: Promise<{ pag
   try {
     const session = await getServerSession(authOptions);
     
-    if (!session?.user) {
+    if (!session?.user || session.user.role !== 'admin') {
       return NextResponse.json(
         { error: 'Yetkisiz erişim' },
         { status: 401 }
@@ -50,7 +51,9 @@ async function PUT__handler(request: NextRequest, props: { params: Promise<{ pag
     }
 
     const { pageId } = params;
-    const updateData = await request.json();
+    // Beyaz liste + doğrulama (bilinmeyen alanlar ve güvensiz yollar atılır)
+    const updateData = sanitizePageInput(await request.json());
+    delete updateData.pageId;
     
     const updatedPage = await PageSetting.findOneAndUpdate(
       { pageId },

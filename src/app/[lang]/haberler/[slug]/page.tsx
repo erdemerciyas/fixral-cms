@@ -1,10 +1,11 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import News from '@/models/News';
 import { ensureModels } from '@/lib/ensure-models';
 import { logger } from '@/core/lib/logger';
 
-import { SITE_URL, getBlogAlternates, generateOgImages } from '@/lib/seo-utils';
+import { SITE_URL, getBlogAlternates, generateOgImages, inLanguage, localePath, ogAlternateLocale, ogLocale } from '@/lib/seo-utils';
+import { toFxLocale, type FxLocale } from '@/content/fixral';
 import NewsDetailClient from '@/components/news/NewsDetailClient';
 import sanitizeHtml from 'sanitize-html';
 
@@ -32,7 +33,8 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     try {
-        const { slug } = await params;
+        const { slug, lang } = await params;
+        const L = toFxLocale(lang);
         let newsDoc = await News.findOne({ slug }).lean();
 
         if (!newsDoc) {
@@ -58,21 +60,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         }
 
         const translations = normalizeTranslations(news.translations);
-        const translation = translations.tr || { title: '', metaDescription: '', keywords: [] };
+        const available = availableLocales(translations);
+        const translation = (available.includes(L) ? translations[L] : translations.tr) || { title: '', metaDescription: '', keywords: [] };
+        const description = translation.metaDescription || translation.excerpt || '';
+        const alternates = getBlogAlternates(news.slug, L, { available });
         const ogImages = news.featuredImage?.url
-            ? [{ url: news.featuredImage.url, width: 1200, height: 630, alt: news.featuredImage.altText }]
+            ? [{ url: news.featuredImage.url, width: 1200, height: 630, alt: L === 'en' ? translation.title : news.featuredImage.altText }]
             : generateOgImages(undefined, translation.title);
 
         return {
             title: translation.title,
-            description: translation.metaDescription,
+            description,
             keywords: translation.keywords,
-            alternates: getBlogAlternates(news.slug),
+            alternates,
             openGraph: {
                 title: translation.title,
-                description: translation.metaDescription,
+                description,
                 type: 'article',
-                url: `${SITE_URL}/tr/haberler/${news.slug}`,
+                url: alternates.canonical,
+                locale: ogLocale(L),
+                alternateLocale: available.length > 1 ? [ogAlternateLocale(L)] : undefined,
                 images: ogImages,
                 publishedTime: news.publishedAt ? new Date(news.publishedAt).toISOString() : undefined,
                 authors: [news.author?.name || ''],
@@ -80,7 +87,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
             twitter: {
                 card: 'summary_large_image',
                 title: translation.title,
-                description: translation.metaDescription,
+                description,
                 images: ogImages[0]?.url ? [ogImages[0].url] : [],
             },
         };
@@ -96,15 +103,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export async function generateStaticParams() {
     try {
         const news = await News.find({ status: 'published' })
-            .select('slug')
+            .select('slug translations')
             .lean();
 
         logger.info('Generated static params for news articles', 'NEWS_DETAIL', { count: news.length });
 
-        return news.map((item: any) => ({
-            lang: 'tr',
-            slug: item.slug,
-        }));
+        // Her yazı, başlığı girilmiş her dil için üretilir
+        return news.flatMap((item: { slug: string; translations?: unknown }) =>
+            availableLocales(normalizeTranslations(item.translations)).map((lang) => ({ lang, slug: item.slug })),
+        );
     } catch (error) {
         logger.error('Error generating static params for news', 'NEWS_DETAIL', { error });
         return [];
@@ -112,6 +119,11 @@ export async function generateStaticParams() {
 }
 
 export const revalidate = 3600; // admin kayıtları revalidateFx ile tüm layout'u tazeler
+
+/** Başlığı girilmiş diller (Türkçe her zaman ilk) */
+function availableLocales(translations: Record<string, { title?: unknown } | undefined>): FxLocale[] {
+    return (['tr', 'en'] as FxLocale[]).filter((l) => { const t = translations?.[l]?.title; return typeof t === 'string' && t.trim() !== ''; });
+}
 
 function normalizeTranslations(translations: any): Record<string, any> {
     if (!translations) return {};
@@ -182,7 +194,7 @@ async function findNewsWithRetry(slug: string): Promise<any | null> {
     return null;
 }
 
-async function prepareNewsView(slug: string) {
+async function prepareNewsView(slug: string, L: FxLocale) {
     try {
         const news = await findNewsWithRetry(slug);
 
@@ -199,12 +211,17 @@ async function prepareNewsView(slug: string) {
             return null;
         }
 
-        const translation = news.translations?.tr || { title: '', metaDescription: '', content: '', excerpt: '', keywords: [] };
+        // Bu dilde metni olmayan yazı Türkçe sürümüne yönlendirilir (çağıran sayfa)
+        if (!availableLocales(news.translations).includes(L)) return { missing: true as const, slug: news.slug as string };
+        const translation = news.translations[L];
+        const pageUrl = `${SITE_URL}${localePath(L, `/haberler/${news.slug}`)}`;
 
         const jsonLd = {
             '@context': 'https://schema.org',
             '@type': 'NewsArticle',
             headline: translation.title || news.slug,
+            inLanguage: inLanguage(L),
+            url: pageUrl,
             description: translation.metaDescription || translation.excerpt || undefined,
             image: news.featuredImage?.url || undefined,
             datePublished: news.publishedAt ? new Date(news.publishedAt).toISOString() : new Date(news.createdAt).toISOString(),
@@ -222,7 +239,7 @@ async function prepareNewsView(slug: string) {
             },
             mainEntityOfPage: {
                 '@type': 'WebPage',
-                '@id': `${SITE_URL}/tr/haberler/${news.slug}`,
+                '@id': pageUrl,
             },
         };
 
@@ -233,7 +250,8 @@ async function prepareNewsView(slug: string) {
             publishedAt: news.publishedAt ? new Date(news.publishedAt).toISOString() : undefined,
             createdAt: new Date(news.createdAt).toISOString(),
             updatedAt: new Date(news.updatedAt).toISOString(),
-            featuredImage: news.featuredImage ? { url: news.featuredImage.url, altText: news.featuredImage.altText } : undefined,
+            // Görsel alt metni panelde tek dilli: İngilizcede yazı başlığı kullanılır
+            featuredImage: news.featuredImage ? { url: news.featuredImage.url, altText: L === 'en' ? translation.title : news.featuredImage.altText } : undefined,
             author: news.author ? { name: news.author.name, email: news.author.email } : undefined,
             relatedPortfolioIds: (news.relatedPortfolioIds || []).filter(Boolean).map((p: any) => ({
                 _id: String(p._id),
@@ -244,8 +262,8 @@ async function prepareNewsView(slug: string) {
             relatedNewsIds: (news.relatedNewsIds || []).filter(Boolean).map((rn: any) => ({
                 _id: String(rn._id),
                 slug: rn.slug,
-                featuredImage: rn.featuredImage ? { url: rn.featuredImage.url, altText: rn.featuredImage.altText } : undefined,
-                translations: { tr: { title: rn.translations?.tr?.title || '' } },
+                featuredImage: rn.featuredImage ? { url: rn.featuredImage.url, altText: L === 'en' ? rn.translations?.en?.title || '' : rn.featuredImage.altText } : undefined,
+                translations: { [L]: { title: rn.translations?.[L]?.title || rn.translations?.tr?.title || '' } },
             })),
         };
 
@@ -257,7 +275,7 @@ async function prepareNewsView(slug: string) {
             keywords: translation.keywords || [],
         };
 
-        return { jsonLd, serializedNews, serializedTranslation };
+        return { missing: false as const, jsonLd, serializedNews, serializedTranslation };
     } catch (error) {
         const errMsg = error instanceof Error ? error.message : String(error);
         const errStack = error instanceof Error ? error.stack : undefined;
@@ -268,10 +286,12 @@ async function prepareNewsView(slug: string) {
 
 export default async function NewsDetailPage({ params: paramsPromise }: PageProps) {
     const { lang, slug } = await paramsPromise;
-    const view = await prepareNewsView(slug);
+    const L = toFxLocale(lang);
+    const view = await prepareNewsView(slug, L);
     if (!view) {
         notFound();
     }
+    if (view.missing) redirect(localePath('tr', `/haberler/${view.slug}`));
     const { jsonLd, serializedNews, serializedTranslation } = view;
 
     return (
@@ -282,7 +302,7 @@ export default async function NewsDetailPage({ params: paramsPromise }: PageProp
             />
 
             <NewsDetailClient
-                lang={lang}
+                lang={L}
                 news={serializedNews}
                 translation={serializedTranslation}
             />

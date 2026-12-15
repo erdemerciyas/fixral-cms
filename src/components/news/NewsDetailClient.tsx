@@ -15,7 +15,7 @@ import { PostCard, stripHtml, type PostCardData } from '@/components/fx/FxCards'
 import { ArrowRight } from '@/components/fx/FxIcons'
 import { QuoteBand } from '@/components/fx/home/HomeSections'
 import { useAppTranslations } from '@/hooks/useAppTranslations'
-import { toFxLocale } from '@/content/fixral'
+import { newsBase, toFxLocale, type FxLocale } from '@/content/fixral'
 import { SITE_URL } from '@/lib/seo-utils'
 
 interface RelatedPortfolio { _id?: string; title?: string; slug?: string; coverImage?: string }
@@ -28,7 +28,7 @@ interface RelatedNews {
 
 interface NewsDetailClientProps {
   lang: string
-  locale?: 'tr'
+  locale?: FxLocale
   news: {
     slug: string
     status: string
@@ -98,8 +98,8 @@ export default function NewsDetailClient({ lang, locale, news, translation }: Ne
   const articleRef = useRef<HTMLElement>(null)
   const [copied, setCopied] = useState(false)
 
-  const basePath = `/${lang}/haberler`
-  const dateLocale = 'tr-TR'
+  const basePath = newsBase(lang)
+  const dateLocale = L === 'en' ? 'en-US' : 'tr-TR'
   const rawDate = new Date(news.publishedAt || news.createdAt)
   const validDate = !Number.isNaN(rawDate.getTime())
   const dateLabel = validDate ? rawDate.toLocaleDateString(dateLocale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''

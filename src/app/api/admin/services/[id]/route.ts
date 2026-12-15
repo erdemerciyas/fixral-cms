@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import Service from '@/models/Service';
 import slugify from 'slugify';
 import { withFxRevalidate } from '@/lib/fx-revalidate';
+import { withCleanTranslations } from '@/lib/translations-sanitize';
 
 /**
  * GET /api/admin/services/[id] - Get single service
@@ -54,7 +55,8 @@ async function PUT__handler(req: NextRequest, props: { params: Promise<{ id: str
       );
     }
 
-    const body = await req.json();
+    // translations (tr/en…) beyaz liste + sanitize
+    const body = withCleanTranslations(await req.json());
 
     const updateData: Record<string, any> = { ...body, updatedAt: new Date() };
 

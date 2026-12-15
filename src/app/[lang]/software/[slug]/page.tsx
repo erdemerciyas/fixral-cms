@@ -4,16 +4,21 @@ import BreadcrumbsJsonLd from '@/components/seo/BreadcrumbsJsonLd';
 import { SchemaMarkup } from '@/lib/schema-markup';
 import { SoftwareDetailView } from '@/components/software/FxSoftwareViews';
 import { clampDescription, getFxText } from '@/components/services/fx-server-text';
-import { SOFTWARE, toFxLocale, type SoftwareDef } from '@/content/fixral';
+import { SOFTWARE, softwareName, toFxLocale, type FxLocale, type SoftwareDef } from '@/content/fixral';
+import { FX_LOCALES } from '@/content/fx-data';
 import { getFxData } from '@/lib/fx-data-server';
-import { SPLITTER_FAQ, SPLITTER_SLUG, SPLITTER_VIDEOS } from '@/content/splitter-showcase';
+import { SPLITTER_SLUG, splitterShowcase } from '@/content/splitter-showcase';
 
 /** Panelde aktif olan yazılımı bulur (pasif kayıt 404 verir) */
 async function findSoftware(slug: string) {
   const sw = (await getFxData()).software.find((s) => s.slug === slug);
   return sw && sw.isActive ? sw : undefined;
 }
-import { SITE_URL, generateAlternates, generateOgImages } from '@/lib/seo-utils';
+
+/** Kendi metni girilmiş diller: İngilizce metni boş olan panel yazılımı yalnız Türkçe sayılır */
+const swLocales = (sw: { text: Partial<Record<FxLocale, { tagline?: string; lede?: string }>> }): FxLocale[] =>
+  FX_LOCALES.filter((l) => l === 'tr' || !!(sw.text[l]?.tagline?.trim() || sw.text[l]?.lede?.trim()));
+import { SITE_URL, generateAlternates, generateOgImages, inLanguage, ogAlternateLocale, ogLocale } from '@/lib/seo-utils';
 
 /** Panelde göreli girilen görsel adresini mutlak yapar */
 const absUrl = (u?: string) => (u ? (u.startsWith('/') ? `${SITE_URL}${u}` : u) : undefined);
@@ -27,7 +32,7 @@ interface PageProps {
 }
 
 export function generateStaticParams() {
-  return SOFTWARE.map((sw) => ({ lang: 'tr', slug: sw.slug }));
+  return FX_LOCALES.flatMap((lang) => SOFTWARE.map((sw) => ({ lang, slug: sw.slug })));
 }
 
 /** schema.org kategori: tarayıcı uygulamaları ve gömülü firmware ayrı tanımlanır */
@@ -44,11 +49,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const L = toFxLocale(lang);
   const sw = await findSoftware(slug);
   if (!sw) return { title: 'Not Found', robots: { index: false } };
-  const tx = sw.text[L];
-  const long = tx.tagline ? `${sw.name}: ${tx.tagline.replace(/\.$/, '')}` : sw.name;
-  const title = `${long.length <= 62 ? long : [sw.name, tx.kicker].filter(Boolean).join(' · ')} | Fixral`;
-  const description = clampDescription(tx.lede || tx.tagline || sw.name);
-  const alternates = generateAlternates(`/tr/software/${sw.slug}`);
+  const available = swLocales(sw);
+  const tx = available.includes(L) ? sw.text[L] : sw.text.tr;
+  const name = softwareName(sw, L);
+  const long = tx.tagline ? `${name}: ${tx.tagline.replace(/\.$/, '')}` : name;
+  const title = `${long.length <= 62 ? long : [name, tx.kicker].filter(Boolean).join(' · ')} | Fixral`;
+  const description = clampDescription(tx.lede || tx.tagline || name);
+  const alternates = generateAlternates(`/software/${sw.slug}`, L, { available });
   return {
     title,
     description,
@@ -58,8 +65,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url: alternates.canonical,
       type: 'website',
-      locale: 'tr_TR',
-      images: generateOgImages(absUrl(sw.media?.share || sw.media?.cover), sw.name),
+      locale: ogLocale(L),
+      alternateLocale: available.length > 1 ? [ogAlternateLocale(L)] : undefined,
+      images: generateOgImages(absUrl(sw.media?.share || sw.media?.cover), name),
     },
   };
 }
@@ -69,7 +77,8 @@ export default async function SoftwareDetailPage({ params }: PageProps) {
   const L = toFxLocale(lang);
   const sw = await findSoftware(slug);
   if (!sw) notFound();
-  const tx = sw.text[L];
+  const tx = swLocales(sw).includes(L) ? sw.text[L] : sw.text.tr;
+  const name = softwareName(sw, L);
   const crumbs = await getFxText(L, 'breadcrumb');
   const url = `${SITE_URL}/${L}/software/${sw.slug}`;
   const cat = CATEGORY[sw.viz];
@@ -80,14 +89,15 @@ export default async function SoftwareDetailPage({ params }: PageProps) {
         items={[
           { name: crumbs('home'), item: `${SITE_URL}/${L}` },
           { name: crumbs('software'), item: `${SITE_URL}/${L}/software` },
-          { name: sw.name, item: url },
+          { name, item: url },
         ]}
       />
       <SchemaMarkup
         schema={{
           '@context': 'https://schema.org',
           '@type': 'SoftwareApplication',
-          name: sw.name,
+          name,
+          ...(name !== sw.name ? { alternateName: sw.name } : {}),
           description: tx.lede || tx.tagline,
           applicationCategory: cat.category,
           operatingSystem: cat.os,
@@ -98,7 +108,7 @@ export default async function SoftwareDetailPage({ params }: PageProps) {
           ...(sw.url ? { installUrl: sw.url } : sw.repo ? { downloadUrl: sw.repo } : {}),
           sameAs: [sw.repo, url].filter(Boolean),
           isAccessibleForFree: true,
-          inLanguage: 'tr-TR',
+          inLanguage: inLanguage(L),
           featureList: tx.features.map(([a]) => a),
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
           author: { '@type': 'Organization', name: 'FIXRAL', url: SITE_URL },
@@ -108,21 +118,21 @@ export default async function SoftwareDetailPage({ params }: PageProps) {
         schema={{
           '@context': 'https://schema.org',
           '@type': 'SoftwareSourceCode',
-          name: sw.name,
+          name,
           codeRepository: sw.repo,
           url: sw.repo,
           ...(sw.version ? { version: sw.version } : {}),
         }}
       />}
       {sw.slug === SPLITTER_SLUG && <>
-        {SPLITTER_VIDEOS.map((v) => (
+        {splitterShowcase(L).videos.map((v) => (
           <SchemaMarkup
             key={v.id}
             schema={{
               '@context': 'https://schema.org',
               '@type': 'VideoObject',
               name: v.title,
-              description: `${sw.name}: ${v.title}`,
+              description: `${name}: ${v.title}`,
               thumbnailUrl: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
               uploadDate: v.uploadDate,
               embedUrl: `https://www.youtube-nocookie.com/embed/${v.id}`,
@@ -135,7 +145,8 @@ export default async function SoftwareDetailPage({ params }: PageProps) {
           schema={{
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: SPLITTER_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+            inLanguage: inLanguage(L),
+            mainEntity: splitterShowcase(L).faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
           }}
         />
       </>}

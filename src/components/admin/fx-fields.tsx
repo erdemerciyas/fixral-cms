@@ -16,9 +16,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useConfirm } from '@/hooks/use-confirm'
 import { cn } from '@/lib/utils'
 import { FX_LOCALES } from '@/content/fx-data'
-import type { FxLocale } from '@/content/fixral'
+import type { FxLocale, MediaItem } from '@/content/fixral'
 
-export const LOCALE_LABEL: Record<FxLocale, string> = { tr: 'Türkçe' }
+export const LOCALE_LABEL: Record<FxLocale, string> = { tr: 'Türkçe', en: 'English' }
 
 /* ------------------------------------------------------------------ Yardımcılar */
 
@@ -203,6 +203,58 @@ export function PairRows({ legend, rows, onChange, labels, placeholders, multili
       </ol>
       {rows.length === 0 && <p className="rounded-md border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">Henüz satır yok.</p>}
       <Button type="button" variant="outline" size="sm" onClick={() => onChange([...rows, ['', '']])}>
+        <Plus /> {addLabel}
+      </Button>
+    </fieldset>
+  )
+}
+
+/* ------------------------------------------ [adres, açıklama TR, açıklama EN] satırları */
+
+interface MediaRowsProps {
+  legend: string
+  rows: MediaItem[]
+  onChange: (rows: MediaItem[]) => void
+  /** Adres sütununun etiketi ve yer tutucusu */
+  label: string
+  placeholder?: string
+  addLabel?: string
+  hint?: React.ReactNode
+}
+
+/** Medya listeleri: adres + Türkçe ve İngilizce açıklama (EN boşsa TR kullanılır) */
+export function MediaRows({ legend, rows, onChange, label, placeholder, addLabel = 'Satır ekle', hint }: MediaRowsProps) {
+  const set = (i: number, k: 0 | 1 | 2, v: string) =>
+    onChange(rows.map((r, j) => { if (j !== i) return r; const n: MediaItem = [r[0], r[1], r[2] ?? '']; n[k] = v; return n }))
+  const cols = 'sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto]'
+  return (
+    <fieldset className="space-y-2">
+      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      {hint && <p className="-mt-1 mb-2 text-xs text-muted-foreground">{hint}</p>}
+      {rows.length > 0 && (
+        <div aria-hidden="true" className={cn('hidden gap-2 px-0.5 text-xs font-medium text-muted-foreground sm:grid', cols)}>
+          <span>{label}</span><span>Açıklama (TR)</span><span>Açıklama (EN)</span><span className="w-[6.25rem]" />
+        </div>
+      )}
+      <ol className="space-y-2">
+        {rows.map((r, i) => (
+          <li key={i} className={cn('grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-md border border-border/70 bg-muted/30 p-2 sm:border-0 sm:bg-transparent sm:p-0', cols)}>
+            <Input value={r[0]} onChange={(e) => set(i, 0, e.target.value)} aria-label={`${label} ${i + 1}`} placeholder={placeholder ?? label} className="col-start-1 font-mono" />
+            <Input value={r[1]} onChange={(e) => set(i, 1, e.target.value)} aria-label={`Açıklama (Türkçe) ${i + 1}`} placeholder="Açıklama (TR)" className="col-start-1 sm:col-start-auto" />
+            <Input lang="en" value={r[2] ?? ''} onChange={(e) => set(i, 2, e.target.value)} aria-label={`Açıklama (İngilizce) ${i + 1}`} placeholder="Caption (EN)" className="col-start-1 sm:col-start-auto" />
+            <RowActions
+              className="col-start-2 row-span-3 row-start-1 flex-col sm:row-span-1 sm:flex-row sm:col-start-auto"
+              index={i}
+              count={rows.length}
+              name={`${legend} ${i + 1}`}
+              onMove={(d) => onChange(moveItem(rows, i, d))}
+              onRemove={() => onChange(rows.filter((_, j) => j !== i))}
+            />
+          </li>
+        ))}
+      </ol>
+      {rows.length === 0 && <p className="rounded-md border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">Henüz satır yok.</p>}
+      <Button type="button" variant="outline" size="sm" onClick={() => onChange([...rows, ['', '', '']])}>
         <Plus /> {addLabel}
       </Button>
     </fieldset>

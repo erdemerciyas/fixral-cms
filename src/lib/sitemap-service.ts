@@ -1,102 +1,36 @@
-
-import SiteSettings from '@/models/SiteSettings';
-import News from '@/models/News';
-import Portfolio from '@/models/Portfolio';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import buildSitemap from '@/app/sitemap';
 
-export interface SitemapURL {
-    loc: string;
-    lastmod?: string;
-    changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
-    priority?: number;
-}
+const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/**
+ * Panel → Sitemap aracı: sitenin canlı sitemap'iyle (src/app/sitemap.ts) aynı
+ * URL listesini, dil karşılıklarıyla (xhtml:link hreflang) XML dosyası olarak üretir.
+ */
 export class SitemapService {
-    private static readonly SUPPORTED_LOCALES = ['tr'];
-
-    private static readonly STATIC_PAGES = [
-        { path: '', changefreq: 'daily' as const, priority: 1.0 },
-        { path: '/contact', changefreq: 'monthly' as const, priority: 0.8 },
-        { path: '/services', changefreq: 'weekly' as const, priority: 0.8 },
-        { path: '/portfolio', changefreq: 'weekly' as const, priority: 0.8 },
-        { path: '/videos', changefreq: 'weekly' as const, priority: 0.7 },
-        { path: '/haberler', changefreq: 'daily' as const, priority: 0.8 },
-    ];
-
     static async generateSitemapXML(): Promise<string> {
-        // 1. Get Base URL
-        const settings = await SiteSettings.getSiteSettings();
-        const baseUrl = (settings.siteUrl || process.env.NEXT_PUBLIC_APP_URL || 'https://www.fixral.com').replace(/\/$/, '');
-
-        const urls: SitemapURL[] = [];
-
-        // 2. Add Static Pages (with locale prefix)
-        for (const locale of this.SUPPORTED_LOCALES) {
-            this.STATIC_PAGES.forEach(page => {
-                urls.push({
-                    loc: `${baseUrl}/${locale}${page.path}`,
-                    changefreq: page.changefreq,
-                    priority: page.priority,
-                    lastmod: new Date().toISOString()
-                });
-            });
-        }
-
-        // 3. Add News (/tr/haberler)
-        try {
-            const posts = await News.find({ status: 'published' }).select('slug updatedAt').lean();
-            posts.forEach((post: any) => {
-                const lastmod = post.updatedAt ? new Date(post.updatedAt).toISOString() : new Date().toISOString();
-                urls.push({
-                    loc: `${baseUrl}/tr/haberler/${post.slug}`,
-                    lastmod,
-                    changefreq: 'weekly',
-                    priority: 0.7
-                });
-            });
-        } catch (e) {
-            console.error('Error fetching news for sitemap:', e);
-        }
-
-        // 4. Add Portfolio
-        try {
-            const projects = await Portfolio.find({ isActive: true }).select('slug updatedAt').lean();
-            projects.forEach((project: any) => {
-                for (const locale of this.SUPPORTED_LOCALES) {
-                    urls.push({
-                        loc: `${baseUrl}/${locale}/portfolio/${project.slug}`,
-                        lastmod: project.updatedAt ? new Date(project.updatedAt).toISOString() : new Date().toISOString(),
-                        changefreq: 'monthly',
-                        priority: 0.6
-                    });
-                }
-            });
-        } catch (e) {
-            console.error('Error fetching portfolio for sitemap:', e);
-        }
-
-        // 6. Services - no detail page exists, skip individual service URLs
-        try {
-            // Service detail pages (/services/[slug]) don't exist in the app router
-            // Only the listing page is included via STATIC_PAGES
-        } catch (e) {
-            console.error('Error fetching services for sitemap:', e);
-        }
-
-        // Generate XML
-        const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(url => `  <url>
-    <loc>${url.loc}</loc>
-    ${url.lastmod ? `<lastmod>${url.lastmod.split('T')[0]}</lastmod>` : ''}
-    ${url.changefreq ? `<changefreq>${url.changefreq}</changefreq>` : ''}
-    ${url.priority ? `<priority>${url.priority}</priority>` : ''}
-  </url>`).join('\n')}
+        const entries = await buildSitemap();
+        const body = entries.map((u) => {
+            const lastmod = u.lastModified ? new Date(u.lastModified).toISOString().split('T')[0] : '';
+            const langs = Object.entries(u.alternates?.languages ?? {})
+                .map(([hl, href]) => `    <xhtml:link rel="alternate" hreflang="${esc(hl)}" href="${esc(String(href))}" />`)
+                .join('\n');
+            return [
+                '  <url>',
+                `    <loc>${esc(u.url)}</loc>`,
+                lastmod && `    <lastmod>${lastmod}</lastmod>`,
+                u.changeFrequency && `    <changefreq>${u.changeFrequency}</changefreq>`,
+                u.priority !== undefined && `    <priority>${u.priority}</priority>`,
+                langs,
+                '  </url>',
+            ].filter(Boolean).join('\n');
+        }).join('\n');
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${body}
 </urlset>`;
-
-        return xml;
     }
 
     static async saveSitemapToFile(): Promise<string> {

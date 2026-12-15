@@ -7,7 +7,7 @@ import { clampDescription, getFxText } from '@/components/services/fx-server-tex
 import { toFxLocale } from '@/content/fixral';
 import { getFx3dModel, getFx3dModels } from '@/lib/cults3d';
 import { markdownToHtml } from '@/lib/markdown-lite';
-import { SITE_URL, generateAlternates, generateOgImages } from '@/lib/seo-utils';
+import { SITE_URL, generateAlternates, generateOgImages, ogAlternateLocale, ogLocale } from '@/lib/seo-utils';
 
 export const revalidate = 3600;
 // Cults3D'ye eklenen yeni modeller derleme gerektirmeden yayınlanır
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!m) return { title: 'Not Found', robots: { index: false } };
   const title = `${m.name.length <= 62 ? m.name : `${m.name.slice(0, 60)}…`} | FX 3D`;
   const description = clampDescription(plainLede(m.description) || m.name);
-  const alternates = generateAlternates(`/tr/fx-3d/${m.slug}`);
+  const alternates = generateAlternates(`/fx-3d/${m.slug}`, L);
   return {
     title,
     description,
@@ -53,7 +53,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url: alternates.canonical,
       type: 'website',
-      locale: 'tr_TR',
+      locale: ogLocale(L),
+      alternateLocale: [ogAlternateLocale(L)],
       images: m.image ? [{ url: m.image, width: 516, height: 516, alt: m.name }] : generateOgImages(undefined, m.name),
     },
   };

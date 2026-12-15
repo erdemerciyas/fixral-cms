@@ -26,6 +26,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 interface QuickLink {
   title: string;
+  /** İngilizce başlık (/en sayfalarında; boşsa Türkçesi) */
+  titleEn?: string;
   url: string;
   isExternal: boolean;
   _id?: string;
@@ -51,6 +53,9 @@ interface FooterSettings {
     companyName: string;
     year: number;
     additionalText: string;
+    /** İngilizce footer metinleri */
+    mainDescriptionEn?: string;
+    additionalTextEn?: string;
   };
   developerInfo: {
     name: string;
@@ -164,7 +169,7 @@ export default function AdminFooterPage() {
   const addQuickLink = () => {
     setSettings(prev => ({
       ...prev,
-      quickLinks: [...prev.quickLinks, { title: '', url: '', isExternal: false }]
+      quickLinks: [...prev.quickLinks, { title: '', titleEn: '', url: '', isExternal: false }]
     }));
   };
 
@@ -295,6 +300,21 @@ export default function AdminFooterPage() {
                 />
                 <p className="text-xs text-muted-foreground mt-2">Footer sol tarafında logo altında görünen metin.</p>
               </div>
+              <div>
+                <Label htmlFor="footer-desc-en" className="block text-sm font-medium text-foreground mb-2">
+                  Ana Açıklama Metni — İngilizce (EN)
+                </Label>
+                <Textarea
+                  id="footer-desc-en"
+                  rows={4}
+                  maxLength={500}
+                  value={settings.copyrightInfo.mainDescriptionEn || ''}
+                  onChange={(e) => handleChange('copyrightInfo', 'mainDescriptionEn', e.target.value)}
+                  className="w-full px-4 py-3 border border-border rounded-xl focus:ring-2 focus:ring-ring focus:border-transparent outline-hidden transition-all"
+                  placeholder="A short description of your company..."
+                />
+                <p className="text-xs text-muted-foreground mt-2">İngilizce sayfalarda (/en) gösterilir; boşsa varsayılan İngilizce metin kullanılır.</p>
+              </div>
             </div>
           )}
 
@@ -360,7 +380,7 @@ export default function AdminFooterPage() {
                 <div className="space-y-4">
                   {settings.quickLinks.map((link, index) => (
                     <div key={index} className="flex gap-4 p-4 bg-muted/50 rounded-xl border border-border items-start group">
-                      <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
                           <Label className="block text-xs font-medium text-muted-foreground mb-1">Başlık</Label>
                           <Input
@@ -369,6 +389,16 @@ export default function AdminFooterPage() {
                             onChange={(e) => updateQuickLink(index, 'title', e.target.value)}
                             className="w-full px-3 py-2 bg-card border border-border rounded-lg text-sm focus:ring-2 focus:ring-ring outline-hidden"
                             placeholder="Anasayfa"
+                          />
+                        </div>
+                        <div>
+                          <Label className="block text-xs font-medium text-muted-foreground mb-1">Başlık (EN)</Label>
+                          <Input
+                            type="text"
+                            value={link.titleEn || ''}
+                            onChange={(e) => updateQuickLink(index, 'titleEn', e.target.value)}
+                            className="w-full px-3 py-2 bg-card border border-border rounded-lg text-sm focus:ring-2 focus:ring-ring outline-hidden"
+                            placeholder="Home"
                           />
                         </div>
                         <div>
@@ -467,6 +497,16 @@ export default function AdminFooterPage() {
                       onChange={(e) => handleChange('copyrightInfo', 'additionalText', e.target.value)}
                       className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring outline-hidden"
                       placeholder="Tüm Hakları Saklıdır."
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <Label className="block text-sm font-medium text-foreground mb-2">Ek Metin (EN)</Label>
+                    <Input
+                      type="text"
+                      value={settings.copyrightInfo.additionalTextEn || ''}
+                      onChange={(e) => handleChange('copyrightInfo', 'additionalTextEn', e.target.value)}
+                      className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring outline-hidden"
+                      placeholder="All rights reserved."
                     />
                   </div>
                 </div>

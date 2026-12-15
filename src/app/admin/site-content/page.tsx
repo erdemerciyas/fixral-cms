@@ -18,7 +18,7 @@ import { SaveStatus, useUnsavedChangesGuard } from '@/components/admin/fx-fields
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useConfirm } from '@/hooks/use-confirm'
-import type { FxSiteContent } from '@/content/fx-data'
+import { FX_LOCALES, type FxSiteContent } from '@/content/fx-data'
 import type { FxLocale } from '@/content/fixral'
 import { CombosPanel, DeliveryPanel, HeroPanel, PagesPanel, ProcessPanel, SectionsPanel, type Edit } from './site-content-panels'
 
@@ -42,7 +42,7 @@ const filled = (...v: string[]) => v.some((s) => s.trim() !== '')
 function cleanForSave(f: FxSiteContent): FxSiteContent {
   const c = structuredClone(f)
   c.titleblock = c.titleblock.filter((r) => filled(r.label.tr, r.value))
-  for (const l of ['tr'] as FxLocale[]) {
+  for (const l of FX_LOCALES) {
     c.process[l] = c.process[l].map((s) => ({ ...s, spec: s.spec.filter(([a, b]) => filled(a, b)) }))
     c.deliverables[l] = c.deliverables[l].filter(([a, b]) => filled(a, b))
   }
@@ -51,9 +51,11 @@ function cleanForSave(f: FxSiteContent): FxSiteContent {
 }
 
 function docsError(f: FxSiteContent): string | null {
-  const ids = f.docs.map((d) => d.id.trim())
-  if (ids.some((id) => !id)) return 'Her örnek belgenin bir kimliği (id) olmalı.'
-  if (new Set(ids).size !== ids.length) return 'Örnek belge kimlikleri benzersiz olmalı.'
+  for (const l of FX_LOCALES) {
+    const ids = f.docs[l].map((d) => d.id.trim())
+    if (ids.some((id) => !id)) return `Her örnek belgenin bir kimliği (id) olmalı (${l.toUpperCase()}).`
+    if (new Set(ids).size !== ids.length) return `Örnek belge kimlikleri benzersiz olmalı (${l.toUpperCase()}).`
+  }
   return null
 }
 

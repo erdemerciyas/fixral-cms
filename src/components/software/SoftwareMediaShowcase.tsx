@@ -10,9 +10,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FxSectionHead } from '@/components/fx/FxSectionHead'
 import type { FxSoftware } from '@/content/fx-data'
-import { cld } from '@/content/fixral'
+import { cld, mediaCaption, softwareName, toFxLocale, type FxLocale } from '@/content/fixral'
 import { GEAR_CLASH_ERAS } from '@/content/gear-clash-showcase'
+import { useLocale } from '@/hooks/useLocale'
 import { YouTubeLite } from './SplitterShowcase'
+
+/** Arayüz metinleri (TR / EN) */
+const T = {
+  tr: {
+    videoPick: 'Video seçimi', videoWord: 'video', gameVideos: 'Oynanış videoları', inAction: (n: string) => `${n} iş başında`,
+    shotsEyebrow: 'Ekran görüntüleri', inGame: 'Oyunun içinden', inApp: 'Uygulamanın içinden', enlarge: 'Büyüt', image: 'görüntü',
+    shot: 'Ekran görüntüsü', prevImg: 'Önceki görüntü', nextImg: 'Sonraki görüntü', close: 'Kapat',
+    wallEyebrow: 'Duvar kağıdı', wallGame: 'Beş çağ, tek savaş alanı.', wallAlt: (n: string) => `${n} duvar kağıdı`, wallTag: (n: string) => `${n} · duvar kağıdı`,
+    wallFile: 'duvar-kagidi', wallDownload: 'Duvar kağıdını indir',
+    erasEyebrow: '5 çağ · 80 seviye', erasTitle: "Taş Devri'nden Gelecek'e tek sefer.", battlefield: 'savaş alanı',
+  },
+  en: {
+    videoPick: 'Choose a video', videoWord: 'video', gameVideos: 'Gameplay videos', inAction: (n: string) => `${n} in action`,
+    shotsEyebrow: 'Screenshots', inGame: 'Inside the game', inApp: 'Inside the app', enlarge: 'Enlarge', image: 'image',
+    shot: 'Screenshot', prevImg: 'Previous image', nextImg: 'Next image', close: 'Close',
+    wallEyebrow: 'Wallpaper', wallGame: 'Five ages, one battlefield.', wallAlt: (n: string) => `${n} wallpaper`, wallTag: (n: string) => `${n} · wallpaper`,
+    wallFile: 'wallpaper', wallDownload: 'Download wallpaper',
+    erasEyebrow: '5 ages · 80 levels', erasTitle: 'From the Stone Age to the Future in one run.', battlefield: 'battlefield',
+  },
+}
+const useL = (): { L: FxLocale; t: (typeof T)['tr'] } => {
+  const L = toFxLocale(useLocale())
+  return { L, t: T[L] }
+}
 
 /** youtu.be/ID, watch?v=ID, shorts/ID, embed/ID ya da çıplak ID */
 export function youtubeId(v: string): string | null {
@@ -22,30 +47,32 @@ export function youtubeId(v: string): string | null {
   return m ? m[1] : null
 }
 
-export const softwareVideos = (sw: FxSoftware) =>
+export const softwareVideos = (sw: FxSoftware, L: FxLocale) =>
   (sw.media?.videos ?? [])
-    .map(([url, title]) => ({ id: youtubeId(url), title: title.trim(), short: /\/shorts\//.test(url) }))
+    .map((item) => ({ id: youtubeId(item[0]), title: mediaCaption(item, L).trim(), short: /\/shorts\//.test(item[0]) }))
     .filter((v): v is { id: string; title: string; short: boolean } => !!v.id)
 
 /** Yatay videolar sekmeli tek oynatıcıda, Shorts dikey oynatıcı ızgarasında gösterilir */
 export function SoftwareVideos({ sw }: { sw: FxSoftware }) {
-  const all = softwareVideos(sw)
+  const { L, t } = useL()
+  const name = softwareName(sw, L)
+  const all = softwareVideos(sw, L)
   const wide = all.filter((v) => !v.short)
   const shorts = all.filter((v) => v.short)
   const [vi, setVi] = useState(0)
   const [playing, setPlaying] = useState<string | null>(null)
   if (!all.length) return null
   const v = wide[Math.min(vi, Math.max(0, wide.length - 1))]
-  const title = (x: { title: string }, n: number) => x.title || `${sw.name} · video ${n + 1}`
+  const title = (x: { title: string }, n: number) => x.title || `${name} · ${t.videoWord} ${n + 1}`
   const game = sw.viz === 'game'
   return (
     <section className="fx-sec fx-sec--tight" aria-labelledby="fx-sw-video">
       <div className="fx-wrap">
-        <FxSectionHead id="fx-sw-video" eyebrow={`Video · ${all.length}`} title={game ? 'Oynanış videoları' : `${sw.name} iş başında`} />
+        <FxSectionHead id="fx-sw-video" eyebrow={`Video · ${all.length}`} title={game ? t.gameVideos : t.inAction(name)} />
         {v && (
           <>
             {wide.length > 1 && (
-              <div className="fx-chips fx-spl-tabs" role="group" aria-label="Video seçimi">
+              <div className="fx-chips fx-spl-tabs" role="group" aria-label={t.videoPick}>
                 {wide.map((x, n) => (
                   <button key={x.id + n} type="button" className="fx-chip" aria-pressed={n === vi} onClick={() => { setVi(n); setPlaying(null) }}>
                     {title(x, n)}
@@ -74,18 +101,19 @@ export function SoftwareVideos({ sw }: { sw: FxSoftware }) {
 }
 
 export function SoftwareGallery({ sw }: { sw: FxSoftware }) {
-  const shots = (sw.media?.gallery ?? []).filter(([src]) => src.trim())
+  const { L, t } = useL()
+  const shots = (sw.media?.gallery ?? []).filter((item) => item[0].trim()).map((item): [string, string] => [item[0], mediaCaption(item, L)])
   const [open, setOpen] = useState<number | null>(null)
   const move = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + shots.length) % shots.length)), [shots.length])
   if (!shots.length) return null
   return (
     <section className="fx-sec fx-sec--alt" aria-labelledby="fx-sw-gallery">
       <div className="fx-wrap">
-        <FxSectionHead id="fx-sw-gallery" eyebrow="Ekran görüntüleri" title={sw.viz === 'game' ? 'Oyunun içinden' : 'Uygulamanın içinden'} />
+        <FxSectionHead id="fx-sw-gallery" eyebrow={t.shotsEyebrow} title={sw.viz === 'game' ? t.inGame : t.inApp} />
         <ul className="fx-game-shots">
           {shots.map(([src, caption], n) => (
             <li key={src + n}>
-              <button type="button" onClick={() => setOpen(n)} aria-label={`Büyüt: ${caption || `görüntü ${n + 1}`}`}>
+              <button type="button" onClick={() => setOpen(n)} aria-label={`${t.enlarge}: ${caption || `${t.image} ${n + 1}`}`}>
                 <img src={src} alt={caption} loading="lazy" decoding="async" />
               </button>
               {caption && <p>{caption}</p>}
@@ -99,6 +127,7 @@ export function SoftwareGallery({ sw }: { sw: FxSoftware }) {
 }
 
 function ShotLightbox({ shots, index, onClose, onMove }: { shots: [string, string][]; index: number | null; onClose: () => void; onMove: (d: number) => void }) {
+  const { t } = useL()
   const dlg = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = dlg.current
@@ -120,7 +149,7 @@ function ShotLightbox({ shots, index, onClose, onMove }: { shots: [string, strin
   }, [onMove, onClose])
   const s = index !== null ? shots[index] : null
   return (
-    <dialog ref={dlg} className="fx-spl-lightbox fx-game-lightbox" aria-label={s?.[1] || 'Ekran görüntüsü'} onClose={onClose}>
+    <dialog ref={dlg} className="fx-spl-lightbox fx-game-lightbox" aria-label={s?.[1] || t.shot} onClose={onClose}>
       {s && (
         <figure>
           <img src={s[0]} alt={s[1]} />
@@ -128,13 +157,13 @@ function ShotLightbox({ shots, index, onClose, onMove }: { shots: [string, strin
             <span className="fx-tag">{(index ?? 0) + 1} / {shots.length}</span>
             <span>{s[1]}</span>
             <span className="fx-spl-lightbox__nav">
-              <button type="button" className="fx-spl-icon" onClick={() => onMove(-1)} aria-label="Önceki görüntü">
+              <button type="button" className="fx-spl-icon" onClick={() => onMove(-1)} aria-label={t.prevImg}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 6l-6 6 6 6" /></svg>
               </button>
-              <button type="button" className="fx-spl-icon" onClick={() => onMove(1)} aria-label="Sonraki görüntü">
+              <button type="button" className="fx-spl-icon" onClick={() => onMove(1)} aria-label={t.nextImg}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l6 6-6 6" /></svg>
               </button>
-              <button type="button" className="fx-spl-icon" onClick={onClose} aria-label="Kapat">
+              <button type="button" className="fx-spl-icon" onClick={onClose} aria-label={t.close}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             </span>
@@ -146,17 +175,19 @@ function ShotLightbox({ shots, index, onClose, onMove }: { shots: [string, strin
 }
 
 export function SoftwareWallpaper({ sw }: { sw: FxSoftware }) {
+  const { L, t } = useL()
+  const name = softwareName(sw, L)
   const src = sw.media?.wallpaper?.trim()
   if (!src) return null
   return (
     <section className="fx-sec fx-sec--tight" aria-labelledby="fx-sw-wallpaper">
       <div className="fx-wrap">
-        <FxSectionHead id="fx-sw-wallpaper" eyebrow="Duvar kağıdı" title={sw.viz === 'game' ? 'Beş çağ, tek savaş alanı.' : sw.name} />
+        <FxSectionHead id="fx-sw-wallpaper" eyebrow={t.wallEyebrow} title={sw.viz === 'game' ? t.wallGame : name} />
         <figure className="fx-game-wall">
-          <img src={cld(src, 'f_auto,q_auto,w_1600')} alt={`${sw.name} duvar kağıdı`} loading="lazy" decoding="async" />
+          <img src={cld(src, 'f_auto,q_auto,w_1600')} alt={t.wallAlt(name)} loading="lazy" decoding="async" />
           <figcaption>
-            <span className="fx-tag">{sw.name} · duvar kağıdı</span>
-            <a className="fx-btn fx-btn--ghost" href={cld(src, `fl_attachment:${sw.slug}-duvar-kagidi`)} download>Duvar kağıdını indir</a>
+            <span className="fx-tag">{t.wallTag(name)}</span>
+            <a className="fx-btn fx-btn--ghost" href={cld(src, `fl_attachment:${sw.slug}-${t.wallFile}`)} download>{t.wallDownload}</a>
           </figcaption>
         </figure>
       </div>
@@ -165,14 +196,15 @@ export function SoftwareWallpaper({ sw }: { sw: FxSoftware }) {
 }
 
 export function GameEras() {
+  const { L, t } = useL()
   return (
     <section className="fx-sec" aria-labelledby="fx-game-eras">
       <div className="fx-wrap">
-        <FxSectionHead id="fx-game-eras" eyebrow="5 çağ · 80 seviye" title="Taş Devri'nden Gelecek'e tek sefer." />
+        <FxSectionHead id="fx-game-eras" eyebrow={t.erasEyebrow} title={t.erasTitle} />
         <ol className="fx-game-eras">
-          {GEAR_CLASH_ERAS.map((e, n) => (
+          {GEAR_CLASH_ERAS[L].map((e, n) => (
             <li key={e.name}>
-              <img src={e.img} alt={`${e.name} savaş alanı`} width={320} height={436} loading="lazy" decoding="async" />
+              <img src={e.img} alt={`${e.name} ${t.battlefield}`} width={320} height={436} loading="lazy" decoding="async" />
               <div>
                 <span className="fx-tag">{String(n + 1).padStart(2, '0')} · {e.levels}</span>
                 <h3>{e.name}</h3>

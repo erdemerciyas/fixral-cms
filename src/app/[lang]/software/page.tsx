@@ -6,7 +6,8 @@ import { getFxText } from '@/components/services/fx-server-text';
 import { toFxLocale } from '@/content/fixral';
 import { getFxData } from '@/lib/fx-data-server';
 import { visibleSoftware } from '@/content/fx-data';
-import { SITE_URL, generateAlternates, generateOgImages } from '@/lib/seo-utils';
+import { GENERIC_PAGE_TITLES, getPageSeoFor } from '@/lib/page-seo-server';
+import { SITE_URL, generateAlternates, generateOgImages, ogAlternateLocale, ogLocale } from '@/lib/seo-utils';
 
 export const revalidate = 60;
 
@@ -14,19 +15,22 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   const L = toFxLocale(lang);
   const t = await getFxText(L);
-  const title = `${t('swPage.metaTitle')} | Fixral`;
-  const description = t('swPage.metaDescription');
-  const alternates = generateAlternates('/tr/software');
+  const seo = await getPageSeoFor('software', L);
+  const title = `${seo.title && !GENERIC_PAGE_TITLES.includes(seo.title) ? seo.title : t('swPage.metaTitle')} | Fixral`;
+  const description = seo.description || t('swPage.metaDescription');
+  const alternates = generateAlternates('/software', L);
   return {
     title,
     description,
+    ...(seo.keywords.length ? { keywords: seo.keywords } : {}),
     alternates,
     openGraph: {
       title,
       description,
       url: alternates.canonical,
       type: 'website',
-      locale: 'tr_TR',
+      locale: ogLocale(L),
+      alternateLocale: [ogAlternateLocale(L)],
       images: generateOgImages(undefined, t('software.pageTitle')),
     },
   };

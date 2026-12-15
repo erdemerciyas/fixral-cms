@@ -95,7 +95,7 @@ export const PART_OPTIONS: { value: PartName; label: string }[] = [
   { value: 'vase', label: 'Vazo' },
 ];
 
-const LANG_LABEL: Record<FxLocale, string> = { tr: 'Türkçe' };
+const LANG_LABEL: Record<FxLocale, string> = { tr: 'Türkçe', en: 'English' };
 const FLOW_MIN = 3;
 const FLOW_MAX = 6;
 const LIST_MAX = 12;

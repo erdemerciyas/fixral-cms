@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import News from '@/models/News';
 import slugify from 'slugify';
 import { withFxRevalidate } from '@/lib/fx-revalidate';
+import { withCleanTranslations } from '@/lib/translations-sanitize';
 
 /**
  * GET /api/admin/news/[id] - Get single news article
@@ -54,7 +55,8 @@ async function PUT__handler(req: NextRequest, props: { params: Promise<{ id: str
       );
     }
 
-    const body = await req.json();
+    // translations (tr/en…) beyaz liste + sanitize
+    const body = withCleanTranslations(await req.json());
 
     let title = body.title || '';
     if (!title && body.translations) {

@@ -12,11 +12,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ChipsInput, LOCALE_LABEL, PairRows, TextField } from '@/components/admin/fx-fields'
+import { ChipsInput, LOCALE_LABEL, MediaRows, PairRows, TextField } from '@/components/admin/fx-fields'
 import { useConfirm } from '@/hooks/use-confirm'
 import { cn } from '@/lib/utils'
 import { FX_LOCALES, emptySwText, type FxSoftware } from '@/content/fx-data'
-import type { FxLocale, SoftwareMedia, SoftwareText, SoftwareViz } from '@/content/fixral'
+import type { FxLocale, MediaItem, SoftwareMedia, SoftwareText, SoftwareViz } from '@/content/fixral'
 
 export interface ServiceOption { value: string; label: string; slug: string }
 
@@ -40,7 +40,7 @@ export function slugify(s: string) {
 
 export const emptySoftware = (order: number): FxSoftware => ({
   slug: '', name: '', version: '', viz: 'toolpath', url: '', repo: '', services: [], isActive: true, order,
-  text: { tr: emptySwText() },
+  text: { tr: emptySwText(), en: emptySwText() },
 })
 
 export type SoftwareErrors = Partial<Record<'slug' | 'name' | 'repo' | 'url' | 'cover', string>>
@@ -238,19 +238,19 @@ export function SoftwareEditor({ open, initial, isNew, otherSlugs, catalogSlugs,
                   <TextField label="Duvar kağıdı / afiş" mono value={draft.media?.wallpaper ?? ''} onChange={(v) => setMedia('wallpaper', v)} placeholder="https://res.cloudinary.com/…/wallpaper.png" hint="Manşetin sağında büyük görsel olarak görünür (yoksa ilk iki ekran görüntüsü); ürün sayfasında indirilebilir. 3:2 yatay önerilir." />
                   <ImagePreview src={draft.media?.wallpaper} alt="Duvar kağıdı önizlemesi" wide />
                 </div>
-                <PairRows
+                <MediaRows
                   legend="Ekran görüntüleri"
-                  labels={['Görsel adresi', 'Açıklama']}
-                  placeholders={['https://res.cloudinary.com/…/screen', 'Ana menü']}
+                  label="Görsel adresi"
+                  placeholder="https://res.cloudinary.com/…/screen"
                   rows={draft.media?.gallery ?? []}
                   onChange={(r) => setMedia('gallery', r)}
                   addLabel="Görüntü ekle"
                   hint="Ürün sayfasında telefon çerçeveli şerit olarak görünür; ilk ikisi manşette de kullanılır. Dikey (telefon) görüntüler önerilir."
                 />
-                <PairRows
+                <MediaRows
                   legend="YouTube videoları"
-                  labels={['YouTube adresi', 'Başlık']}
-                  placeholders={['https://www.youtube.com/watch?v=…', 'Oynanış fragmanı']}
+                  label="YouTube adresi"
+                  placeholder="https://www.youtube.com/watch?v=…"
                   rows={draft.media?.videos ?? []}
                   onChange={(r) => setMedia('videos', r)}
                   addLabel="Video ekle"
@@ -268,6 +268,7 @@ export function SoftwareEditor({ open, initial, isNew, otherSlugs, catalogSlugs,
                       </p>
                     )}
                     <div className="grid gap-4 md:grid-cols-2">
+                      <TextField className="md:col-span-2" label="Bu dildeki ad (isteğe bağlı)" value={t.name ?? ''} onChange={(v) => setText(l, 'name', v)} placeholder={draft.name} hint="Boşsa Genel sekmesindeki ad kullanılır." />
                       <TextField label="Üst etiket (kicker)" value={t.kicker} onChange={(v) => setText(l, 'kicker', v)} placeholder="CNC · CAM · GRBL" />
                       <TextField label="Durum" value={t.status} onChange={(v) => setText(l, 'status', v)} placeholder="Canlı · ücretsiz" />
                       <TextField className="md:col-span-2" label="Kısa tanım (tagline)" value={t.tagline} onChange={(v) => setText(l, 'tagline', v)} hint="Kartlarda ve sayfa başlığının altında görünen tek cümle." />
@@ -298,7 +299,7 @@ export function SoftwareEditor({ open, initial, isNew, otherSlugs, catalogSlugs,
 /** Boş satırları ve boşlukları ayıklar; tamamen boş medya kaydı gönderilmez */
 function cleanMedia(m: SoftwareMedia | undefined): SoftwareMedia | undefined {
   if (!m) return undefined
-  const pairs = (r?: [string, string][]) => (r ?? []).map(([a, b]) => [a.trim(), b.trim()] as [string, string]).filter(([a]) => a)
+  const pairs = (r?: MediaItem[]) => (r ?? []).map(([a, b, c]) => (c?.trim() ? [a.trim(), b.trim(), c.trim()] : [a.trim(), b.trim()]) as MediaItem).filter(([a]) => a)
   return { cover: m.cover?.trim() ?? '', icon: m.icon?.trim() ?? '', share: m.share?.trim() ?? '', wallpaper: m.wallpaper?.trim() ?? '', gallery: pairs(m.gallery), videos: pairs(m.videos) }
 }
 

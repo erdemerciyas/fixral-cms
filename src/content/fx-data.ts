@@ -14,13 +14,14 @@
  * kullanılır; hizmet kataloğu yalnızca veritabanına ulaşılamazsa devreye girer.
  */
 import trMessages from '../../messages/tr.json'
+import enMessages from '../../messages/en.json'
 import {
   DELIVERABLES, DISCIPLINES, PROCESS, SAMPLE_DOCS, SERVICES, SOFTWARE,
   type DisciplineId, type DocLine, type FxLocale, type PartName, type ProcessStep,
   type ServiceKey, type ServiceText, type SoftwareDef, type SoftwareText, type VizMode,
 } from './fixral'
 
-export const FX_LOCALES: FxLocale[] = ['tr']
+export const FX_LOCALES: FxLocale[] = ['tr', 'en']
 type L<T> = Record<FxLocale, T>
 
 /* -------------------------------------------------------------------- Tipler */
@@ -38,14 +39,15 @@ export interface FxDoc { id: string; file: string; lines: DocLine[] }
 export interface FxCombo { services: string[]; text: L<{ name: string; body: string }> }
 
 export interface FxSiteContent {
-  hero: { text: L<FxHeroText>; /** Aktif slider kayıtları hero metninde döner (yalnız TR; slider tek dilli) */ useSlider: boolean }
+  hero: { text: L<FxHeroText>; /** Aktif slider kayıtları hero metninde döner (slider kayıtları tek dilli: yalnız Türkçe sayfada) */ useSlider: boolean }
   titleblock: FxTitleCell[]
   sections: Record<Exclude<FxHomeSection, 'strip'>, L<FxSectionText>>
   visibility: Record<FxHomeSection, boolean>
   disciplines: Record<DisciplineId, L<{ name: string; body: string }>>
   process: L<ProcessStep[]>
   deliverables: L<[string, string][]>
-  docs: FxDoc[]
+  /** Anasayfa teslimat bölümündeki örnek dosyalar, dil başına */
+  docs: L<FxDoc[]>
   pages: Record<FxPageKey, L<FxSectionText>>
   combos: { head: L<{ eyebrow: string; title: string }>; items: FxCombo[] }
 }
@@ -68,6 +70,8 @@ export interface FxService {
   about?: Partial<L<string>>
   dbSlugs: string[]
   text: L<ServiceText>
+  /** Kendi metni bulunan diller (İngilizcesi girilmemiş panel kaydı: ['tr']) — hreflang/canonical için */
+  locales: FxLocale[]
   source: 'panel' | 'catalog'
 }
 
@@ -91,8 +95,8 @@ export interface FxSlide { title: string; subtitle: string; description: string;
 /* --------------------------------------------------------------- Varsayılanlar */
 
 type Msg = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
-const M: L<Msg> = { tr: (trMessages as Msg).fx }
-const both = <T,>(fn: (m: Msg, l: FxLocale) => T): L<T> => ({ tr: fn(M.tr, 'tr') })
+const M: L<Msg> = { tr: (trMessages as Msg).fx, en: (enMessages as Msg).fx }
+const both = <T,>(fn: (m: Msg, l: FxLocale) => T): L<T> => ({ tr: fn(M.tr, 'tr'), en: fn(M.en, 'en') })
 const sec = (k: string): L<FxSectionText> => both((m) => ({ eyebrow: m[k]?.eyebrow ?? '', title: m[k]?.title ?? '', lede: m[k]?.lede ?? '' }))
 
 export function defaultFxSite(): FxSiteContent {
@@ -113,10 +117,10 @@ export function defaultFxSite(): FxSiteContent {
       software: sec('software'), deliv: sec('deliv'), journal: both((m) => ({ eyebrow: m.journal.eyebrow, title: m.journal.title, lede: '' })), quote: sec('quote'),
     },
     visibility: { strip: true, services: true, process: true, works: true, software: true, deliv: true, journal: true, quote: true },
-    disciplines: Object.fromEntries(DISCIPLINES.map((d) => [d.id, { tr: { ...d.text.tr } }])) as FxSiteContent['disciplines'],
-    process: { tr: PROCESS.tr.map((s) => ({ ...s, spec: s.spec.map((r) => [...r] as [string, string]) })) },
-    deliverables: { tr: DELIVERABLES.tr.map((r) => [...r] as [string, string]) },
-    docs: SAMPLE_DOCS.map((d) => ({ id: d.id, file: d.file, lines: d.lines.map((l) => [...l] as DocLine) })),
+    disciplines: Object.fromEntries(DISCIPLINES.map((d) => [d.id, both((_, l) => ({ ...d.text[l] }))])) as FxSiteContent['disciplines'],
+    process: both((_, l) => PROCESS[l].map((s) => ({ ...s, spec: s.spec.map((r) => [...r] as [string, string]) }))),
+    deliverables: both((_, l) => DELIVERABLES[l].map((r) => [...r] as [string, string])),
+    docs: both((_, l) => SAMPLE_DOCS[l].map((d) => ({ id: d.id, file: d.file, lines: d.lines.map((x) => [...x] as DocLine) }))),
     pages: {
       services: both((m) => ({ eyebrow: m.services.pageEyebrow, title: m.services.pageTitle, lede: m.services.pageLede })),
       software: both((m) => ({ eyebrow: m.software.pageEyebrow, title: m.software.pageTitle, lede: m.software.pageLede })),
@@ -145,12 +149,12 @@ const DEFAULT_COMBOS = [
 export function catalogServices(): FxService[] {
   return SERVICES.map((s, i) => ({
     key: s.key, slug: s.slug, icon: s.key, discipline: s.discipline, files: [...s.files], viz: s.viz, part: s.part,
-    software: [...s.software], order: i + 1, dbSlugs: [...s.dbSlugs], text: { tr: { ...s.text.tr } }, source: 'catalog',
+    software: [...s.software], order: i + 1, dbSlugs: [...s.dbSlugs], text: both((_, l) => ({ ...s.text[l] })), locales: [...FX_LOCALES], source: 'catalog',
   }))
 }
 
 export function catalogSoftware(): FxSoftware[] {
-  return SOFTWARE.map((s, i) => ({ ...s, services: [...s.services], media: s.media ? structuredClone(s.media) : undefined, isActive: true, order: i + 1, text: { tr: { ...s.text.tr } } }))
+  return SOFTWARE.map((s, i) => ({ ...s, services: [...s.services], media: s.media ? structuredClone(s.media) : undefined, isActive: true, order: i + 1, text: both((_, l) => ({ ...s.text[l] })) }))
 }
 
 /* ----------------------------------------------------------------- Birleştirme */
@@ -175,7 +179,15 @@ export function mergeDeep<T>(base: T, over: unknown): T {
   return (over ?? base) as T
 }
 
-export const resolveFxSite = (stored: unknown): FxSiteContent => mergeDeep(defaultFxSite(), stored)
+export function resolveFxSite(stored: unknown): FxSiteContent {
+  const def = defaultFxSite()
+  const s = mergeDeep(def, stored)
+  // Tek dilli eski kayıtlar: belgeler dizi olarak, etiket/yol metinleri yalnız 'tr' ile saklanmış olabilir
+  if (Array.isArray(s.docs)) s.docs = { tr: s.docs as FxDoc[], en: def.docs.en }
+  for (const c of s.titleblock) if (c.label && !c.label.en) c.label.en = c.label.tr
+  for (const c of s.combos.items) if (c.text && !c.text.en) c.text.en = c.text.tr
+  return s
+}
 
 const ICONS: ServiceKey[] = ['tarama', 'tersine', 'otomotiv', 'cad', 'pcb', 'gomulu', 'baski', 'cnc']
 const VIZ: VizMode[] = ['points', 'wire', 'dev', 'solid', 'print']
@@ -226,17 +238,20 @@ export function mergeServices(rows: ServiceRowLike[] | null): FxService[] {
     const tr = (row.translations || {}) as Record<string, FxServiceLangFields>
     const text = {} as L<ServiceText>
     const about: Partial<L<string>> = {}
+    // FX_LOCALES sırası: önce TR; İngilizcede boş kalan alan katalog EN metniyle, o da yoksa TR ile dolar
     for (const l of FX_LOCALES) {
       const f = tr[l] || {}
       const b = base?.text[l]
-      const name = (f.title || (l === 'tr' ? row.title : '') || b?.name || row.title || '').trim()
+      const t = l === 'tr' ? undefined : text.tr
+      const name = (f.title || (l === 'tr' ? row.title : '') || b?.name || t?.name || row.title || '').trim()
+      const when = strArr(f.when), flow = pairArr(f.flow), spec = pairArr(f.spec)
       text[l] = {
         name,
-        short: (f.excerpt || b?.short || '').trim(),
-        lede: (f.lede || b?.lede || stripTags(f.description || (l === 'tr' ? row.description || '' : '')).slice(0, 360)).trim(),
-        when: strArr(f.when).length ? strArr(f.when) : b?.when ?? [],
-        flow: pairArr(f.flow).length ? pairArr(f.flow) : b?.flow ?? [],
-        spec: pairArr(f.spec).length ? pairArr(f.spec) : b?.spec ?? [],
+        short: (f.excerpt || b?.short || t?.short || '').trim(),
+        lede: (f.lede || b?.lede || stripTags(f.description || (l === 'tr' ? row.description || '' : '')).slice(0, 360) || t?.lede || '').trim(),
+        when: when.length ? when : b?.when ?? t?.when ?? [],
+        flow: flow.length ? flow : b?.flow ?? t?.flow ?? [],
+        spec: spec.length ? spec : b?.spec ?? t?.spec ?? [],
       }
       const html = f.description || (l === 'tr' ? row.description : '')
       // Yalnızca kısa açıklamayı tekrar eden metin "Hizmet hakkında" bloğu olmaz
@@ -257,6 +272,7 @@ export function mergeServices(rows: ServiceRowLike[] | null): FxService[] {
       about,
       dbSlugs: base?.dbSlugs ?? [],
       text,
+      locales: FX_LOCALES.filter((l) => l === 'tr' || !!base || !!(tr[l]?.title || '').trim()),
       source: 'panel',
     })
   }
@@ -273,7 +289,7 @@ export function normalizeSoftware(stored: unknown): FxSoftware[] | null {
     const base = catalog.find((c) => c.slug === raw.slug)
     const def: FxSoftware = base ?? {
       slug: raw.slug, name: String(raw.name || raw.slug), viz: 'toolpath', repo: '', services: [], isActive: true, order: i + 1,
-      text: { tr: emptySwText() },
+      text: { tr: emptySwText(), en: emptySwText() },
     }
     const merged = mergeDeep(def, raw) as FxSoftware
     merged.viz = (['split', 'toolpath', 'flow', 'gauge', 'game'] as const).includes(merged.viz) ? merged.viz : 'toolpath'
@@ -311,9 +327,9 @@ export const defaultFxData = (): FxData => buildFxData({})
 
 export interface ServiceAbout { title: string; html: string; image?: string }
 
-/** Panel kaydının uzun açıklaması (dil yoksa TR) ve görseli — "Hizmet hakkında" bloğu */
+/** Panel kaydının o dildeki uzun açıklaması ve görseli — "Hizmet hakkında" bloğu (başka dile düşmez) */
 export function serviceAbout(s: FxService, L: FxLocale): ServiceAbout | null {
-  const html = (s.about?.[L] || s.about?.tr || '').trim()
+  const html = (s.about?.[L] || '').trim()
   const image = (s.image || '').trim()
   if (!html && !image) return null
   return { title: s.text[L].name, html, image: image || undefined }

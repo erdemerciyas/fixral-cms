@@ -314,10 +314,10 @@
       "admin": "Yönetim paneli"
     },
     "hero": {
-      "eyebrow": "Mühendislik • Tasarım • Üretim",
-      "titleA": "Kırık parçadan",
-      "titleB": "üretim dosyasına.",
-      "lede": "FIXRAL; var olan bir parçayı tarayıp ölçülü CAD modeline çeviren, baskı, CNC ya da elektronik kartla yeniden üreten ve bu işler için kendi yazılımlarını geliştiren bir mühendislik atölyesidir.",
+      "eyebrow": "Mühendislik • Yazılım • Oyun • 3D",
+      "titleA": "Tersine mühendislikten",
+      "titleB": "oyun geliştirmeye.",
+      "lede": "FIXRAL; parçaları tarayıp ölçülü CAD modeline çeviren, baskı, CNC ya da elektronik kartla üreten, bunun yanında tarayıcıda çalışan yazılımlar, mobil oyunlar ve interaktif 3D deneyimler geliştiren bir mühendislik ve yazılım stüdyosudur.",
       "ctaQuote": "Teklif Al",
       "ctaProjects": "Projeleri incele",
       "ctaSoftware": "Yazılımlar",
@@ -336,10 +336,10 @@
     },
     "services": {
       "eyebrow": "Hizmetler · 3 disiplin",
-      "title": "Ölçmekten üretmeye, sekiz iş tek atölyede.",
+      "title": "Ölçmekten üretmeye, koddan oyuna, tek stüdyoda.",
       "lede": "Bir parça çoğu zaman birden fazla alandan geçer. Kırık bir dişli taranır, modellenir, basılır; bir ECU kutusu ölçülür, kartı yeniden çizilir.",
-      "pageEyebrow": "ENGINEERING • DESIGN • MANUFACTURE",
-      "pageTitle": "Sekiz hizmet, üç disiplin, tek atölye.",
+      "pageEyebrow": "MÜHENDİSLİK • TASARIM • YAZILIM • ÜRETİM",
+      "pageTitle": "Mühendislikten yazılıma, oyundan 3D'ye tek stüdyo.",
       "pageLede": "Ölçme, tasarlama ve üretme işlerini ayrı ayrı alabilir ya da baştan sona bize bırakabilirsiniz. Her hizmetin sonunda standart, açılabilen bir dosya teslim ederiz.",
       "when": "Ne zaman gerekir",
       "how": "Nasıl çalışıyoruz",
@@ -452,7 +452,7 @@
       "nameRequired": "Adınızı yazın."
     },
     "footer": {
-      "about": "Var olan parçayı ölçer, modeller ve yeniden üretiriz. Bu işler için yazdığımız araçları da herkese açıyoruz.",
+      "about": "Parçaları ölçer, modeller ve üretiriz; yazılım, oyun ve interaktif 3D projeler geliştiririz. Yazdığımız araçları da herkese açıyoruz.",
       "slogan": "ENGINEERING • DESIGN • MANUFACTURE",
       "services": "Hizmetler",
       "software": "Yazılımlar",
@@ -469,8 +469,8 @@
       "dragHint": "Sürükleyerek döndürün"
     },
     "svcPage": {
-      "metaTitle": "Hizmetler: 3D tarama, tersine mühendislik, CAD ve üretim",
-      "metaDescription": "3D tarama, tersine mühendislik, otomotiv teknolojileri, CAD, PCB, gömülü sistem, 3D baskı ve CNC. Her hizmetin sonunda açılabilen, standart bir dosya teslim ederiz.",
+      "metaTitle": "Hizmetler: tersine mühendislik, 3D tarama, yazılım, oyun ve interaktif 3D",
+      "metaDescription": "Tersine mühendislik, 3D tarama, CAD, PCB, gömülü sistem, otomotiv teknolojileri, 3D baskı ve CNC; yazılım ve oyun geliştirme, interaktif 3D. Her işin sonunda açılabilen, standart dosyalar teslim ederiz.",
       "pathLabel": "Hizmet sırası",
       "combos": {
         "restoration": {
@@ -491,7 +491,7 @@
       "provider": "FIXRAL mühendislik atölyesi"
     },
     "swPage": {
-      "metaTitle": "Yazılımlar: 3D Splitter, Router Studio, ESP32-S3 OBD-II",
+      "metaTitle": "Yazılımlar ve Oyunlar: Gear Clash, 3D Splitter, CFD Simulator",
       "metaDescription": "Baskı, CNC ve araç elektroniği için yazdığımız ücretsiz araçlar. Tarayıcıda çalışan iki uygulama ve ESP32-S3 için açık kaynak bir firmware.",
       "linksLabel": "{name} bağlantıları",
       "factsLabel": "{name} teknik özeti",

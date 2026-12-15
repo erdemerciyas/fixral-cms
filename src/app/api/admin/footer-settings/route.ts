@@ -1,3 +1,4 @@
+import { cleanText } from '@/lib/page-i18n';
 import { NextResponse } from 'next/server';
 import FooterSettings from '../../../../models/FooterSettings';
 import { withSecurity, SecurityConfigs } from '../../../../lib/security-middleware';
@@ -51,6 +52,25 @@ const PUT__handler = withSecurity(SecurityConfigs.admin)(async (request: Request
       );
     }
     
+    // Hızlı bağlantılar: yalnız güvenli adresler (göreli, http(s), mailto, tel); başlıklar (TR/EN) düz metin
+    if (Array.isArray(updateData.quickLinks)) {
+      updateData.quickLinks = updateData.quickLinks
+        .filter((l: unknown) => l && typeof l === 'object')
+        .map((l: Record<string, unknown>) => ({
+          title: cleanText(l.title, 80),
+          titleEn: cleanText(l.titleEn, 80),
+          url: cleanText(l.url, 500),
+          isExternal: l.isExternal === true,
+        }))
+        .filter((l: { url: string }) => /^(\/(?!\/)|https?:\/\/|mailto:|tel:)/i.test(l.url));
+    }
+    // İngilizce footer metinleri (copyrightInfo içinde; şema değişikliği gerektirmez)
+    if (updateData.copyrightInfo && typeof updateData.copyrightInfo === 'object') {
+      for (const k of ['mainDescriptionEn', 'additionalTextEn'] as const) {
+        if (k in updateData.copyrightInfo) updateData.copyrightInfo[k] = cleanText(updateData.copyrightInfo[k], 500);
+      }
+    }
+
     console.log('🔍 Finding existing settings...');
     let settings = await FooterSettings.findOne();
     console.log('Existing settings:', settings ? 'Found' : 'Not found');

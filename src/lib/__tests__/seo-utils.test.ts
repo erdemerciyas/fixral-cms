@@ -4,6 +4,8 @@ import {
   generateOgImages,
   getBlogAlternates,
   getPortfolioAlternates,
+  localePath,
+  ogLocale,
 } from '../seo-utils';
 
 describe('SITE_URL', () => {
@@ -23,16 +25,36 @@ describe('generateAlternates', () => {
     expect(result.canonical).toBe(`${SITE_URL}/tr/haberler`);
   });
 
-  it('includes tr-TR language', () => {
-    expect(result.languages['tr-TR']).toBe(`${SITE_URL}/tr/haberler`);
-  });
-
-  it('has no non-Turkish language entries', () => {
-    expect(Object.keys(result.languages)).toEqual(['tr-TR', 'x-default']);
-  });
-
-  it('sets x-default to TR path', () => {
+  it('lists tr, en and x-default', () => {
+    expect(Object.keys(result.languages)).toEqual(['tr', 'en', 'x-default']);
+    expect(result.languages.tr).toBe(`${SITE_URL}/tr/haberler`);
+    expect(result.languages.en).toBe(`${SITE_URL}/en/news`);
     expect(result.languages['x-default']).toBe(`${SITE_URL}/tr/haberler`);
+  });
+
+  it('uses the English URL as canonical on English pages', () => {
+    const en = generateAlternates('/services/3d-tarama', 'en');
+    expect(en.canonical).toBe(`${SITE_URL}/en/services/3d-tarama`);
+    expect(en.languages.tr).toBe(`${SITE_URL}/tr/services/3d-tarama`);
+  });
+
+  it('points canonical to Turkish when no English version exists', () => {
+    const only = generateAlternates('/haberler/x', 'en', { available: ['tr'] });
+    expect(only.canonical).toBe(`${SITE_URL}/tr/haberler/x`);
+    expect(Object.keys(only.languages)).toEqual(['tr', 'x-default']);
+  });
+});
+
+describe('localePath / ogLocale', () => {
+  it('maps the news segment per language', () => {
+    expect(localePath('en', '/haberler/a')).toBe('/en/news/a');
+    expect(localePath('tr', '/news/a')).toBe('/tr/haberler/a');
+    expect(localePath('en')).toBe('/en');
+  });
+
+  it('returns OG locales', () => {
+    expect(ogLocale('tr')).toBe('tr_TR');
+    expect(ogLocale('en')).toBe('en_US');
   });
 });
 
@@ -56,16 +78,17 @@ describe('generateOgImages', () => {
 });
 
 describe('slug-based alternate helpers', () => {
-  it('getBlogAlternates builds haberler URLs', () => {
+  it('getBlogAlternates builds localized news URLs', () => {
     const result = getBlogAlternates('test-slug');
-    expect(result.languages['tr-TR']).toContain('/tr/haberler/test-slug');
+    expect(result.languages.tr).toBe(`${SITE_URL}/tr/haberler/test-slug`);
+    expect(result.languages.en).toBe(`${SITE_URL}/en/news/test-slug`);
     expect(result.canonical).toBe(`${SITE_URL}/tr/haberler/test-slug`);
+    expect(getBlogAlternates('test-slug', 'en').canonical).toBe(`${SITE_URL}/en/news/test-slug`);
   });
 
   it('getPortfolioAlternates builds portfolio URLs', () => {
     const result = getPortfolioAlternates('my-project');
-    expect(result.languages['tr-TR']).toContain('/tr/portfolio/my-project');
+    expect(result.languages.tr).toBe(`${SITE_URL}/tr/portfolio/my-project`);
     expect(result.canonical).toBe(`${SITE_URL}/tr/portfolio/my-project`);
   });
-
 });

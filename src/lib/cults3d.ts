@@ -52,7 +52,7 @@ export interface Fx3dModelDetail extends Fx3dModel {
   videos: { url: string; image: string | null }[]
 }
 
-type Locale = 'tr'
+type Locale = 'tr' | 'en'
 
 export function cultsCredentials() {
   const user = process.env.CULTS3D_USERNAME?.trim()

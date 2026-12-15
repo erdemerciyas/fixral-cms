@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useAppTranslations } from '@/hooks/useAppTranslations'
-import { newsBase, softwareHref, toFxLocale } from '@/content/fixral'
+import { newsBase, softwareHref, toFxLocale, softwareName } from '@/content/fixral'
 import type { FxSoftware } from '@/content/fx-data'
 import { useFx } from '../FxData'
 import { isEmail, sendQuote } from '@/lib/fx-quote'
@@ -112,13 +112,13 @@ export function SoftwareCard({ sw, lang, feature }: { sw: FxSoftware; lang: stri
   const v = useSoftwareLabels(lang)(sw)
   return (
     <article className={`fx-sw-card ${feature ? 'fx-sw-card--feature' : ''}`}>
-      <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} media={sw.media} name={sw.name} />
+      <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} media={sw.media} name={softwareName(sw, L)} />
       <div className="fx-sw-card__body">
         <div className="fx-sw-card__top">
           <span className="fx-eyebrow">{tx.kicker}</span>
           <span className="fx-tag">{tx.status}{sw.version ? ` · v${sw.version}` : ''}</span>
         </div>
-        <h3><Link href={softwareHref(lang, sw)}>{sw.name}</Link></h3>
+        <h3><Link href={softwareHref(lang, sw)}>{softwareName(sw, L)}</Link></h3>
         <p>{feature ? tx.lede : tx.tagline}</p>
         {tx.chips.length > 0 && <div className="fx-badges">{tx.chips.map((c, n) => <span key={n} className="fx-badge">{c}</span>)}</div>}
         <div className="fx-sw-card__foot">
@@ -163,7 +163,7 @@ export function DeliverablesSection({ lang }: { lang: string }) {
   const fx = useFx(lang)
   const { L } = fx
   const head = fx.section('deliv')
-  const docs = fx.site.docs
+  const docs = fx.site.docs[L] ?? []
   const [docId, setDoc] = useState<string>(docs[0]?.id ?? '')
   const [shown, setShown] = useState(3)
   const doc = docs.find((d) => d.id === docId) ? docId : docs[0]?.id ?? ''
@@ -222,14 +222,15 @@ export function JournalSection({ lang }: { lang: string }) {
   const [posts, setPosts] = useState<PostCardData[] | null>(null)
   useEffect(() => {
     let off = false
-    const fmt = (d?: string) => (d ? new Date(d).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : undefined)
-    const news = fetch('/api/public/news?status=published&limit=3&sortBy=publishedAt&sortOrder=desc')
+    const fmt = (d?: string) => (d ? new Date(d).toLocaleDateString(L === 'en' ? 'en-US' : 'tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : undefined)
+    const news = fetch('/api/public/news?status=published&limit=10&sortBy=publishedAt&sortOrder=desc')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         const items: NewsItem[] = data?.data?.items || data?.items || data?.data || []
-        return (Array.isArray(items) ? items : []).map((n): PostCardData => {
+        // İngilizcede yalnız İngilizce başlığı girilmiş haberler
+        return (Array.isArray(items) ? items : []).filter((n) => L === 'tr' || !!n.translations?.[L]?.title).map((n): PostCardData => {
           const tr = n.translations?.[L] || n.translations?.tr || {}
-          return { href: `${newsBase(L)}/${n.slug}`, title: tr.title || n.title || '', summary: stripHtml(tr.excerpt || tr.content || n.excerpt).slice(0, 140), image: n.featuredImage?.url, kind: 'HABER', date: fmt(n.publishedAt || n.createdAt) }
+          return { href: `${newsBase(L)}/${n.slug}`, title: tr.title || n.title || '', summary: stripHtml(tr.excerpt || tr.content || n.excerpt).slice(0, 140), image: n.featuredImage?.url, kind: L === 'en' ? 'NEWS' : 'HABER', date: fmt(n.publishedAt || n.createdAt) }
         })
       })
       .catch(() => [] as PostCardData[])
@@ -239,7 +240,7 @@ export function JournalSection({ lang }: { lang: string }) {
         const items: VideoItem[] = data?.videos || data?.data?.videos || data?.items || data?.data || []
         return (Array.isArray(items) ? items : []).slice(0, 3).map((v): PostCardData => {
           const id = v.videoId || v.id || ''
-          return { href: `https://www.youtube.com/watch?v=${id}`, external: true, title: v.title || '', image: v.thumbnail && /^https:\/\/i\.ytimg\.com\//.test(v.thumbnail) ? v.thumbnail : undefined, kind: 'VİDEO', date: fmt(v.publishedAt), video: true }
+          return { href: `https://www.youtube.com/watch?v=${id}`, external: true, title: v.title || '', image: v.thumbnail && /^https:\/\/i\.ytimg\.com\//.test(v.thumbnail) ? v.thumbnail : undefined, kind: L === 'en' ? 'VIDEO' : 'VİDEO', date: fmt(v.publishedAt), video: true }
         })
       })
       .catch(() => [] as PostCardData[])

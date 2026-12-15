@@ -168,11 +168,11 @@ export const projectYear = (p: Pick<PfProject, 'completionDate'>) => {
 export const fmtMonthYear = (v: string | undefined, lang: string) => {
   const d = toDate(v)
   if (!d) return ''
-  const s = d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })
+  const s = d.toLocaleDateString(lang === 'en' ? 'en-US' : 'tr-TR', { month: 'long', year: 'numeric' })
   return s.charAt(0).toLocaleUpperCase(lang) + s.slice(1)
 }
 
-export const upper = (s: string, lang: string) => s.toLocaleUpperCase('tr-TR')
+export const upper = (s: string, lang: string) => s.toLocaleUpperCase(lang === 'en' ? 'en-US' : 'tr-TR')
 
 export function toProjectCard(p: PfProject, lang: string): WorkCardData {
   return {

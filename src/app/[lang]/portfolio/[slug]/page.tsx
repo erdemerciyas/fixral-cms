@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Portfolio from '@/models/Portfolio';
 import Category from '@/models/Category';
 import { PortfolioItem } from '@/types/portfolio';
-import { SITE_URL, getPortfolioAlternates, generateOgImages } from '@/lib/seo-utils';
+import { getPortfolioAlternates, generateOgImages, ogAlternateLocale, ogLocale } from '@/lib/seo-utils';
+import { toFxLocale, type FxLocale } from '@/content/fixral';
 import { stripHtmlTags } from '@/lib/security-utils';
 import { normalizeCategoryList, normalizeProject, type PfProject } from '@/components/portfolio/portfolio-data';
 import PortfolioDetailClient from './PortfolioDetailClient';
@@ -52,17 +53,32 @@ async function getCategories() {
   }
 }
 
+/** Türkçe her zaman; İngilizce yalnız başlığı girilmişse (yoksa canonical Türkçe sürümdür) */
+function projectLocales(item: { translations?: unknown }): FxLocale[] {
+  const en = (item.translations as Record<string, { title?: string } | undefined> | undefined)?.en;
+  return en?.title?.trim() ? ['tr', 'en'] : ['tr'];
+}
+
+/** Projenin dildeki SEO alanları (translations[dil]) */
+function projectSeo(item: PortfolioItem, L: FxLocale) {
+  const t = ((item as unknown as { translations?: Record<string, Record<string, unknown> | undefined> }).translations?.[L]) || {};
+  const s = (k: string) => (typeof t[k] === 'string' ? (t[k] as string).trim() : '');
+  const keywords = Array.isArray(t.keywords) ? (t.keywords as unknown[]).filter((k): k is string => typeof k === 'string' && !!k.trim()) : [];
+  return { title: s('title'), description: s('metaDescription') || s('excerpt') || stripHtmlTags(s('description')), keywords };
+}
+
 export async function generateStaticParams() {
   try {
-    const items = await Portfolio.find({ isActive: true }).select('slug').lean();
-    return items.map(item => ({ lang: 'tr', slug: (item as { slug: string }).slug }));
+    const items = await Portfolio.find({ isActive: true }).select('slug translations').lean();
+    return items.flatMap((item) => projectLocales(item as { translations?: unknown }).map((lang) => ({ lang, slug: (item as { slug: string }).slug })));
   } catch {
     return [];
   }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, lang } = await params;
+  const L = toFxLocale(lang);
   const item = await getPortfolioItem(slug);
 
   if (!item) {
@@ -73,23 +89,33 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     ? [{ url: item.coverImage, width: 1200, height: 630, alt: item.title }]
     : generateOgImages(undefined, item.title);
 
+  const available = projectLocales(item as unknown as { translations?: unknown });
+  const seo = projectSeo(item, available.includes(L) ? L : 'tr');
+  const name = seo.title || item.title;
+  const title = `${name} | Fixral ${L === 'en' ? 'Projects' : 'Portfolyo'}`;
+  const description = (seo.description || stripHtmlTags(item.description || '')).slice(0, 160);
+  const alternates = getPortfolioAlternates(slug, L, { available });
+
   return {
-    title: `${item.title} | Fixral Portfolyo`,
-    description: stripHtmlTags(item.description || '').slice(0, 160),
-    alternates: getPortfolioAlternates(slug),
+    title,
+    description,
+    ...(seo.keywords.length ? { keywords: seo.keywords } : {}),
+    alternates,
     openGraph: {
-      title: `${item.title} | Fixral Portfolyo`,
-      description: stripHtmlTags(item.description || '').slice(0, 160),
-      url: `${SITE_URL}/tr/portfolio/${slug}`,
+      title,
+      description,
+      url: alternates.canonical,
       type: 'article',
+      locale: ogLocale(L),
+      alternateLocale: available.length > 1 ? [ogAlternateLocale(L)] : undefined,
       images: ogImages,
     },
   };
 }
 
 export default async function PortfolioDetailPage({ params }: PageProps) {
-  const { slug: rawSlug } = await params;
-  const lang = 'tr';
+  const { slug: rawSlug, lang: rawLang } = await params;
+  const lang = toFxLocale(rawLang);
   const slug = decodeURIComponent(rawSlug);
   const [portfolioItem, index, categories] = await Promise.all([
     getPortfolioItem(slug),
@@ -100,6 +126,10 @@ export default async function PortfolioDetailPage({ params }: PageProps) {
   const project = normalizeProject(portfolioItem, lang, categories);
   if (!project) {
     notFound();
+  }
+  // İngilizcesi girilmemiş proje Türkçe sürümüne yönlenir
+  if (lang === 'en' && portfolioItem && !projectLocales(portfolioItem as unknown as { translations?: unknown }).includes('en')) {
+    redirect(`/tr/portfolio/${encodeURIComponent(project.slug)}`);
   }
 
   const list = index

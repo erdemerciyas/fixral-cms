@@ -1,47 +1,89 @@
 type AnyObj = Record<string, any>;
 
-// Önerilen SEO içeriği — admin formları boş alanlarda bu değerleri kullanır
+// Önerilen SEO içeriği — admin formları boş alanlarda bu değerleri kullanır.
+// Konumlandırma: tersine mühendislik dahil mühendislik + yazılım + oyun + interaktif 3D işler.
 const seoDescription =
-  '3D tarama, tersine mühendislik, CAD modelleme, 3D baskı ve CNC ile kırık ya da bulunamayan parçaları ölçüp yeniden üreten mühendislik atölyesi. Teklif alın.';
+  'Tersine mühendislik ve 3D taramadan yazılım, oyun geliştirme ve interaktif 3D projelere: FIXRAL fikri çalışan ürüne dönüştüren mühendislik stüdyosu.';
 
 export const seoDefaults = {
   siteName: 'FIXRAL',
   siteUrl: 'https://www.fixral.com',
   slogan:
-    'Kırık parçadan üretim dosyasına: 3D tarama, tersine mühendislik, CAD modelleme, 3D baskı, CNC ve araç elektroniği hizmetleri tek atölyede.',
+    'Tersine mühendislikten oyun geliştirmeye: 3D tarama, CAD, 3D baskı, CNC, yazılım, mobil oyun ve interaktif 3D projeler tek stüdyoda.',
   description:
-    'FIXRAL; var olan bir parçayı tarayıp ölçülü CAD modeline çeviren, baskı, CNC ya da elektronik kartla yeniden üreten ve bu işler için kendi yazılımlarını geliştiren bir mühendislik atölyesidir.',
+    'FIXRAL; parçaları tarayıp ölçülü CAD modeline çeviren, baskı, CNC ya da elektronik kartla üreten, bunun yanında tarayıcı tabanlı yazılımlar, mobil oyunlar ve interaktif 3D deneyimler geliştiren bir mühendislik ve yazılım stüdyosudur.',
   seo: {
-    metaTitle: 'FIXRAL | 3D Tarama, Tersine Mühendislik ve Üretim',
+    metaTitle: 'FIXRAL | Tersine Mühendislik, Yazılım, Oyun ve 3D Projeler',
     metaDescription: seoDescription,
-    keywords: ['FIXRAL', 'mühendislik atölyesi', 'parça üretimi'],
+    keywords: ['FIXRAL', 'mühendislik stüdyosu', 'yazılım ve oyun geliştirme'],
   },
   seoConfig: {
-    metaTitleSuffix: ' | 3D Tarama, Tersine Mühendislik ve Üretim',
+    metaTitleSuffix: ' | Tersine Mühendislik, Yazılım, Oyun ve 3D Projeler',
     globalMetaDescription: seoDescription,
     globalKeywords: [
+      'tersine mühendislik',
       '3D tarama',
       '3D tarama hizmeti',
-      'tersine mühendislik',
       'CAD modelleme',
-      'parametrik CAD',
       '3D modelleme',
+      '3D model tasarımı',
       '3D baskı',
-      'FDM baskı',
       'CNC işleme',
       'prototipleme',
       'yedek parça üretimi',
-      'plastik parça restorasyonu',
-      'araç restorasyon',
-      'ECU çözümleri',
+      'oyun geliştirme',
+      'mobil oyun geliştirme',
+      'indie oyun stüdyosu',
+      'yazılım geliştirme',
+      'web uygulaması geliştirme',
+      'tarayıcı tabanlı yazılım',
+      'interaktif 3D',
+      'interaktif web deneyimi',
+      'WebGL 3D',
+      '3D görselleştirme',
+      'simülasyon yazılımı',
+      'CAD/CAM yazılımı',
       'otomotiv teknolojileri',
-      'harici beyin',
-      'custom cluster',
-      'CAN-bus K-line',
+      'ECU çözümleri',
       'PCB tasarımı',
       'gömülü sistem',
-      'ölçüm raporu',
     ],
+    /** İngilizce sayfalar (/en) için önerilen içerik — panel → SEO → İngilizce */
+    en: {
+      slogan:
+        'From reverse engineering to game development: 3D scanning, CAD, 3D printing, CNC, software, mobile games and interactive 3D projects in one studio.',
+      metaTitleSuffix: ' | Reverse Engineering, Software, Games and 3D Projects',
+      globalMetaDescription:
+        'From reverse engineering and 3D scanning to software, game development and interactive 3D projects: FIXRAL is the engineering studio that turns ideas into working products.',
+      globalKeywords: [
+        'reverse engineering',
+        '3D scanning',
+        '3D scanning service',
+        'CAD modeling',
+        '3D modeling',
+        '3D model design',
+        '3D printing',
+        'CNC machining',
+        'prototyping',
+        'spare part manufacturing',
+        'game development',
+        'mobile game development',
+        'indie game studio',
+        'software development',
+        'web application development',
+        'browser-based software',
+        'interactive 3D',
+        'interactive web experience',
+        'WebGL 3D',
+        '3D visualization',
+        'simulation software',
+        'CAD/CAM software',
+        'automotive technologies',
+        'ECU solutions',
+        'PCB design',
+        'embedded systems',
+      ],
+    },
   },
 };
 

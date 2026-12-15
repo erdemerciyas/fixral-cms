@@ -11,7 +11,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAppTranslations } from '@/hooks/useAppTranslations'
-import { cld, softwareHref, toFxLocale } from '@/content/fixral'
+import { cld, softwareHref, toFxLocale, softwareName } from '@/content/fixral'
 import type { FxSoftware } from '@/content/fx-data'
 import { useFx } from '../FxData'
 import { ArrowRight, GithubIcon } from '../FxIcons'
@@ -32,11 +32,11 @@ function FeaturedSlide({ sw, lang, active }: { sw: FxSoftware; lang: string; act
           <p className="fx-eyebrow">{[t('featured.badge'), tx.kicker].filter(Boolean).join(' · ')}</p>
           <div className="fx-feature__title">
             {sw.media?.icon && <img className="fx-feature__icon" src={sw.media.icon} alt="" width={72} height={72} decoding="async" />}
-            <h2>{sw.name}</h2>
+            <h2>{softwareName(sw, toFxLocale(lang))}</h2>
           </div>
           {tx.tagline && <p className="fx-feature__tagline">{tx.tagline}</p>}
           {tx.chips.length > 0 && (
-            <ul className="fx-feature__chips" aria-label={t('featured.chipsLabel', { name: sw.name })}>
+            <ul className="fx-feature__chips" aria-label={t('featured.chipsLabel', { name: softwareName(sw, toFxLocale(lang)) })}>
               {tx.chips.map((c, n) => <li key={n}>{c}</li>)}
             </ul>
           )}
@@ -45,7 +45,7 @@ function FeaturedSlide({ sw, lang, active }: { sw: FxSoftware; lang: string; act
               {game ? t('featured.ctaGame') : t('launch.details')} <ArrowRight />
             </Link>
             {sw.repo && (
-              <a className="fx-btn fx-btn--ghost" href={sw.repo} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.repoFor', { name: sw.name })}>
+              <a className="fx-btn fx-btn--ghost" href={sw.repo} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.repoFor', { name: softwareName(sw, toFxLocale(lang)) })}>
                 <GithubIcon /> {t('software.github')}
               </a>
             )}
@@ -103,7 +103,7 @@ export default function FeaturedLaunch({ lang }: { lang: string }) {
       {n > 1 && (
         <div className="fx-wrap fx-feature__dots" role="group" aria-label={t('featured.slidesLabel')}>
           {items.map((sw, k) => (
-            <button key={sw.slug} type="button" aria-pressed={k === cur} aria-label={`${k + 1} / ${n}: ${sw.name}`} onClick={() => setI(k)} />
+            <button key={sw.slug} type="button" aria-pressed={k === cur} aria-label={`${k + 1} / ${n}: ${softwareName(sw, toFxLocale(lang))}`} onClick={() => setI(k)} />
           ))}
         </div>
       )}

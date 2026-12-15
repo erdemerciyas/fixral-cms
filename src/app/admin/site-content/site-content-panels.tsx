@@ -144,13 +144,14 @@ export function HeroPanel({ form, defaults, edit, lang, setLang, activeSlides }:
       </FormSection>
 
       <FormSection title="Antet hücreleri" description="Hero'daki teknik resim antedi (titleblock).  Satırlar girildiği gibi kullanılır; listeyi tamamen boşaltırsanız varsayılan hücreler döner.">
-        <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 px-0.5 text-xs font-medium text-muted-foreground md:grid">
-          <span>Etiket</span><span>Değer</span><span className="w-[6.25rem]" />
+        <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 px-0.5 text-xs font-medium text-muted-foreground md:grid">
+          <span>Etiket (TR)</span><span>Etiket (EN)</span><span>Değer</span><span className="w-[6.25rem]" />
         </div>
         <ol className="space-y-2">
           {tb.map((c, i) => (
-            <li key={i} className="grid grid-cols-1 gap-2 rounded-md border border-border/70 bg-muted/30 p-2 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:border-0 md:bg-transparent md:p-0">
-              <Input aria-label={`Hücre ${i + 1} etiketi`} placeholder="Etiket" value={c.label.tr} onChange={(e) => edit((f) => { f.titleblock[i].label.tr = e.target.value })} />
+            <li key={i} className="grid grid-cols-1 gap-2 rounded-md border border-border/70 bg-muted/30 p-2 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:border-0 md:bg-transparent md:p-0">
+              <Input aria-label={`Hücre ${i + 1} etiketi (Türkçe)`} placeholder="Etiket (TR)" value={c.label.tr} onChange={(e) => edit((f) => { f.titleblock[i].label.tr = e.target.value })} />
+              <Input aria-label={`Hücre ${i + 1} etiketi (İngilizce)`} placeholder="Label (EN)" value={c.label.en ?? ''} onChange={(e) => edit((f) => { f.titleblock[i].label.en = e.target.value })} />
               <Input aria-label={`Hücre ${i + 1} değeri`} placeholder="Değer" value={c.value} className="font-mono" onChange={(e) => edit((f) => { f.titleblock[i].value = e.target.value })} />
               <RowActions
                 className="justify-end sm:col-span-2 md:col-span-1"
@@ -163,7 +164,7 @@ export function HeroPanel({ form, defaults, edit, lang, setLang, activeSlides }:
             </li>
           ))}
         </ol>
-        <Button type="button" variant="outline" size="sm" onClick={() => edit((f) => { f.titleblock.push({ label: { tr: '' }, value: '' }) })}>
+        <Button type="button" variant="outline" size="sm" onClick={() => edit((f) => { f.titleblock.push({ label: { tr: '', en: '' }, value: '' }) })}>
           <Plus /> Hücre ekle
         </Button>
       </FormSection>
@@ -345,7 +346,6 @@ function DocEditor({ doc, index, count, onChange, onMove, onRemove, idTaken }: {
 }
 
 export function DeliveryPanel({ form, edit, lang, setLang }: PanelProps) {
-  const ids = form.docs.map((d) => d.id)
   return (
     <div className="space-y-6">
       <FormSection title="Teslim edilen dosyalar" description="Teslimat bölümündeki dosya listesi (ad + kısa açıklama). Listeyi tamamen boşaltırsanız varsayılan liste döner.">
@@ -366,32 +366,42 @@ export function DeliveryPanel({ form, edit, lang, setLang }: PanelProps) {
       <div className="space-y-4">
         <div>
           <h2 className="text-base font-semibold">Örnek belgeler</h2>
-          <p className="text-sm text-muted-foreground">Teslimat bölümündeki terminal penceresinde sekme olarak görünen örnek dosyalar. Belgeler tek dillidir (her iki dilde aynı görünür).</p>
+          <p className="text-sm text-muted-foreground">Teslimat bölümündeki terminal penceresinde sekme olarak görünen örnek dosyalar. Her dilin belge listesi ayrı düzenlenir.</p>
         </div>
-        {form.docs.map((d, i) => (
-          <DocEditor
-            key={i}
-            doc={d}
-            index={i}
-            count={form.docs.length}
-            idTaken={ids.indexOf(d.id) !== i}
-            onChange={(nd) => edit((f) => { f.docs[i] = nd })}
-            onMove={(dir) => edit((f) => { f.docs = moveItem(f.docs, i, dir) })}
-            onRemove={() => edit((f) => { f.docs.splice(i, 1) })}
-          />
-        ))}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => edit((f) => {
-            let n = f.docs.length + 1
-            while (f.docs.some((d) => d.id === `belge-${n}`)) n++
-            f.docs.push({ id: `belge-${n}`, file: `belge_${n}.txt`, lines: [['c', '# Yeni örnek belge']] })
-          })}
-        >
-          <Plus /> Belge ekle
-        </Button>
+        <LangTabs value={lang} onChange={setLang} label="Örnek belgelerin dili">
+          {(l) => {
+            const docs = form.docs[l]
+            const ids = docs.map((d) => d.id)
+            return (
+              <div className="space-y-4">
+                {docs.map((d, i) => (
+                  <DocEditor
+                    key={i}
+                    doc={d}
+                    index={i}
+                    count={docs.length}
+                    idTaken={ids.indexOf(d.id) !== i}
+                    onChange={(nd) => edit((f) => { f.docs[l][i] = nd })}
+                    onMove={(dir) => edit((f) => { f.docs[l] = moveItem(f.docs[l], i, dir) })}
+                    onRemove={() => edit((f) => { f.docs[l].splice(i, 1) })}
+                  />
+                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => edit((f) => {
+                    let n = f.docs[l].length + 1
+                    while (f.docs[l].some((d) => d.id === `doc-${n}`)) n++
+                    f.docs[l].push({ id: `doc-${n}`, file: `doc_${n}.txt`, lines: [['c', l === 'en' ? '# New sample document' : '# Yeni örnek belge']] })
+                  })}
+                >
+                  <Plus /> Belge ekle ({l.toUpperCase()})
+                </Button>
+              </div>
+            )
+          }}
+        </LangTabs>
       </div>
     </div>
   )
@@ -527,7 +537,7 @@ export function CombosPanel({ form, defaults, edit, lang, setLang }: PanelProps)
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => edit((f) => { f.combos.items.push({ services: [], text: { tr: { name: '', body: '' } } }) })}
+          onClick={() => edit((f) => { f.combos.items.push({ services: [], text: { tr: { name: '', body: '' }, en: { name: '', body: '' } } }) })}
         >
           <Plus /> Yol ekle
         </Button>

@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import Portfolio from '@/models/Portfolio';
 import { withFxRevalidate } from '@/lib/fx-revalidate';
+import { withCleanTranslations } from '@/lib/translations-sanitize';
 
 /**
  * GET /api/admin/portfolio/[id] - Get single portfolio item
@@ -53,7 +54,8 @@ async function PUT__handler(req: NextRequest, props: { params: Promise<{ id: str
       );
     }
 
-    const body = await req.json();
+    // translations (tr/en…) beyaz liste + sanitize
+    const body = withCleanTranslations(await req.json());
     const portfolio = await Portfolio.findByIdAndUpdate(
       params.id,
       { ...body, updatedAt: new Date() },

@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '../../../../lib/auth';
 import PageSetting from '../../../../models/PageSetting';
 import { withFxRevalidate } from '@/lib/fx-revalidate';
+import { sanitizePageInput } from '@/lib/page-i18n';
 
 export async function GET() {
   try {
@@ -60,7 +61,10 @@ async function POST__handler(request: NextRequest) {
       return NextResponse.json({ message: 'Yetkisiz erişim' }, { status: 401 });
     }
 
-    const { pageId, ...updates } = await request.json();
+    const { pageId, ...updates } = sanitizePageInput(await request.json());
+    if (!pageId) {
+      return NextResponse.json({ message: 'pageId gereklidir' }, { status: 400 });
+    }
 
     const page = await PageSetting.findOneAndUpdate(
       { pageId },
@@ -86,7 +90,13 @@ async function PUT__handler(request: NextRequest) {
       return NextResponse.json({ message: 'Yetkisiz erişim' }, { status: 401 });
     }
 
-    const pages = await request.json();
+    const raw = await request.json();
+    if (!Array.isArray(raw)) {
+      return NextResponse.json({ message: 'Geçersiz veri' }, { status: 400 });
+    }
+    const pages = raw
+      .filter((p) => p && typeof p.pageId === 'string' && Number.isFinite(Number(p.order)))
+      .map((p) => ({ pageId: String(p.pageId).slice(0, 60), order: Math.max(0, Math.trunc(Number(p.order))) }));
 
     // Update all pages with new order
     const updatePromises = pages.map((page: { pageId: string; order: number }) =>

@@ -64,7 +64,7 @@ function MessagesPanel({ t, lang, onUnread }: { t: T; lang: string; onUnread: (n
   const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 20, totalPages: 1 });
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
-  const dateLocale = 'tr-TR';
+  const dateLocale = lang === 'en' ? 'en-US' : 'tr-TR';
 
   const fetchMessages = useCallback(async (page = 1) => {
     setState('loading');

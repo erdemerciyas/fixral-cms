@@ -36,7 +36,7 @@ export default function MobileNav({ isOpen, navLinks, pathname, onClose, onOpenP
   const { t } = useAppTranslations('fx');
   const { t: tNav } = useAppTranslations('nav');
   const { t: tHeader } = useAppTranslations('header');
-  const currentLang = pathname.split('/')[1] === 'tr' ? pathname.split('/')[1] : 'tr';
+  const currentLang = pathname.split('/')[1] === 'en' ? 'en' : 'tr';
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>

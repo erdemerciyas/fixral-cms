@@ -3,9 +3,11 @@
 import { useMemo } from 'react';
 import { useLocale } from './useLocale';
 import trMessages from '../../messages/tr.json';
+import enMessages from '../../messages/en.json';
 
 const messagesMap: Record<string, Record<string, any>> = {
   tr: trMessages,
+  en: enMessages,
 };
 
 /**

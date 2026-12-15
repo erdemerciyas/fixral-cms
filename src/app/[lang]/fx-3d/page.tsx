@@ -5,7 +5,8 @@ import { Fx3dIndexView } from '@/components/fx3d/Fx3dViews';
 import { getFxText } from '@/components/services/fx-server-text';
 import { toFxLocale } from '@/content/fixral';
 import { cultsProfileUrl, getFx3dModels, type Fx3dModel } from '@/lib/cults3d';
-import { SITE_URL, generateAlternates, generateOgImages } from '@/lib/seo-utils';
+import { GENERIC_PAGE_TITLES, getPageSeoFor } from '@/lib/page-seo-server';
+import { SITE_URL, generateAlternates, generateOgImages, ogAlternateLocale, ogLocale } from '@/lib/seo-utils';
 
 export const revalidate = 3600;
 
@@ -13,19 +14,22 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   const L = toFxLocale(lang);
   const t = await getFxText(L);
-  const title = `${t('fx3d.metaTitle')} | Fixral`;
-  const description = t('fx3d.metaDescription');
-  const alternates = generateAlternates('/tr/fx-3d');
+  const seo = await getPageSeoFor('fx-3d', L);
+  const title = `${seo.title && !GENERIC_PAGE_TITLES.includes(seo.title) ? seo.title : t('fx3d.metaTitle')} | Fixral`;
+  const description = seo.description || t('fx3d.metaDescription');
+  const alternates = generateAlternates('/fx-3d', L);
   return {
     title,
     description,
+    ...(seo.keywords.length ? { keywords: seo.keywords } : {}),
     alternates,
     openGraph: {
       title,
       description,
       url: alternates.canonical,
       type: 'website',
-      locale: 'tr_TR',
+      locale: ogLocale(L),
+      alternateLocale: [ogAlternateLocale(L)],
       images: generateOgImages(undefined, 'FX 3D'),
     },
   };

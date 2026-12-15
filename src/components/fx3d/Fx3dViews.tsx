@@ -111,7 +111,7 @@ interface DetailProps {
 
 export function Fx3dDetailView({ lang, model: m, lede, descriptionHtml, detailsHtml, others }: DetailProps) {
   const { t, crumbs } = useFx3d(lang)
-  const locale = 'tr-TR'
+  const locale = lang === 'en' ? 'en-US' : 'tr-TR'
   const num = (n: number) => n.toLocaleString(locale)
   const published = m.publishedAt ? new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(m.publishedAt)) : ''
   const cells = [

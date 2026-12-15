@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import Portfolio from '@/models/Portfolio';
 import slugify from 'slugify';
 import { withFxRevalidate } from '@/lib/fx-revalidate';
+import { withCleanTranslations } from '@/lib/translations-sanitize';
 
 /**
  * GET /api/admin/portfolio - List all portfolio items for admin
@@ -46,7 +47,8 @@ async function POST__handler(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    // translations (tr/en…) beyaz liste + sanitize
+    const body = withCleanTranslations(await req.json());
 
     if (!body.slug && body.title) {
       const slugBase = slugify(body.title, { lower: true, strict: true, replacement: '-' });

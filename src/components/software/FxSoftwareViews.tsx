@@ -8,7 +8,8 @@
 import Link from 'next/link'
 import PageHero from '@/components/common/PageHero'
 import { useAppTranslations } from '@/hooks/useAppTranslations'
-import { serviceHref, softwareHref, toFxLocale } from '@/content/fixral'
+import { useLocale } from '@/hooks/useLocale'
+import { serviceHref, softwareHref, toFxLocale, softwareName } from '@/content/fixral'
 import type { FxSoftware } from '@/content/fx-data'
 import { useFx } from '@/components/fx/FxData'
 import { ArrowRight, ExternalIcon, GithubIcon, ServiceIcon } from '@/components/fx/FxIcons'
@@ -32,15 +33,16 @@ function useSoftwareCrumbs(lang: string) {
 /** "Uygulamayı aç" + "GitHub" düğmeleri (detay sayfasının sağ kolonu) */
 function SoftwareLinks({ sw }: { sw: FxSoftware }) {
   const { t } = useAppTranslations('fx')
+  const L = toFxLocale(useLocale())
   return (
-    <div className="fx-sw-links" role="group" aria-label={t('swPage.linksLabel', { name: sw.name })}>
+    <div className="fx-sw-links" role="group" aria-label={t('swPage.linksLabel', { name: softwareName(sw, L) })}>
       {sw.url && (
-        <a className="fx-btn fx-btn--primary" href={sw.url} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.openFor', { name: sw.name })}>
+        <a className="fx-btn fx-btn--primary" href={sw.url} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.openFor', { name: softwareName(sw, L) })}>
           {t('software.open')} <ExternalIcon />
         </a>
       )}
       {sw.repo && (
-        <a className="fx-btn fx-btn--ghost" href={sw.repo} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.repoFor', { name: sw.name })}>
+        <a className="fx-btn fx-btn--ghost" href={sw.repo} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.repoFor', { name: softwareName(sw, L) })}>
           <GithubIcon /> {t('software.github')}
         </a>
       )}
@@ -73,15 +75,15 @@ export function SoftwareIndexView({ lang }: { lang: string }) {
             const id = `fx-sw-${sw.slug}`
             return (
               <article key={sw.slug} className={`fx-sw-row ${i % 2 ? 'fx-sw-row--flip' : ''}`} aria-labelledby={id}>
-                <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} media={sw.media} name={sw.name} />
+                <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} media={sw.media} name={softwareName(sw, L)} />
                 <div className="fx-sw-row__body">
                   <div className="fx-sw-card__top">
                     <span className="fx-eyebrow">{tx.kicker}</span>
                     <span className="fx-tag">{statusLine(sw, tx.status)}</span>
                   </div>
-                  <h2 className="fx-h2" id={id}>{sw.name}</h2>
+                  <h2 className="fx-h2" id={id}>{softwareName(sw, L)}</h2>
                   <p className="fx-lede">{tx.lede}</p>
-                  <dl className="fx-spec" aria-label={t('swPage.factsLabel', { name: sw.name })}>
+                  <dl className="fx-spec" aria-label={t('swPage.factsLabel', { name: softwareName(sw, L) })}>
                     {tx.facts.slice(0, 3).map(([a, b], n) => (
                       <div key={n} className="fx-spec__row"><dt>{a}</dt><dd>{b}</dd></div>
                     ))}
@@ -91,11 +93,11 @@ export function SoftwareIndexView({ lang }: { lang: string }) {
                       {t('software.details')} <ArrowRight />
                     </Link>
                     {sw.url ? (
-                      <a className="fx-btn fx-btn--primary" href={sw.url} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.openFor', { name: sw.name })}>
+                      <a className="fx-btn fx-btn--primary" href={sw.url} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.openFor', { name: softwareName(sw, L) })}>
                         {t('software.open')} <ExternalIcon />
                       </a>
                     ) : sw.repo ? (
-                      <a className="fx-btn fx-btn--primary" href={sw.repo} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.repoFor', { name: sw.name })}>
+                      <a className="fx-btn fx-btn--primary" href={sw.repo} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.repoFor', { name: softwareName(sw, L) })}>
                         <GithubIcon /> {t('software.github')}
                       </a>
                     ) : null}
@@ -144,12 +146,12 @@ export function SoftwareDetailView({ lang, slug }: { lang: string; slug: string 
     <>
       <PageHero
         badge={[tx.kicker, statusLine(sw, tx.status)].filter(Boolean).join(' · ')}
-        title={sw.name}
+        title={softwareName(sw, L)}
         description={tx.lede}
-        crumbs={[c.home, c.software, { label: sw.name, href: softwareHref(lang, sw) }]}
+        crumbs={[c.home, c.software, { label: softwareName(sw, L), href: softwareHref(lang, sw) }]}
         aside={
           <>
-            <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} media={sw.media} name={sw.name} />
+            <SoftwareVisual viz={sw.viz} label={v.label} hud={v.hud} gaugeLabels={v.gauge} media={sw.media} name={softwareName(sw, L)} />
             <SoftwareLinks sw={sw} />
           </>
         }
@@ -162,7 +164,7 @@ export function SoftwareDetailView({ lang, slug }: { lang: string; slug: string 
       {tx.features.length > 0 && (
         <section className="fx-sec" aria-labelledby="fx-swd-feat">
           <div className="fx-wrap">
-            <FxSectionHead id="fx-swd-feat" eyebrow={t('software.features')} title={tx.tagline || sw.name} />
+            <FxSectionHead id="fx-swd-feat" eyebrow={t('software.features')} title={tx.tagline || softwareName(sw, L)} />
             <div className="fx-feat">
               {tx.features.map(([a, b], n) => (
                 <div key={n} className="fx-feat__item"><h3>{a}</h3><p>{b}</p></div>

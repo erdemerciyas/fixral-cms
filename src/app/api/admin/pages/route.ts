@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import PageSetting from '@/models/PageSetting';
+import { withFxRevalidate } from '@/lib/fx-revalidate';
+import { sanitizePageInput } from '@/lib/page-i18n';
 
 /**
  * GET /api/admin/pages - List all page settings for admin
@@ -19,7 +21,7 @@ export async function GET(_req: NextRequest) {
 
     const pages = await PageSetting.find()
       .sort({ order: 1 })
-      .select('_id pageId title path description icon isExternal isActive showInNavigation order createdAt updatedAt');
+      .select('_id pageId title path description icon isExternal isActive showInNavigation order config createdAt updatedAt');
 
     const filteredPages = pages.filter((p: { pageId: string }) => p.pageId !== 'product-detail');
 
@@ -39,7 +41,7 @@ export async function GET(_req: NextRequest) {
 /**
  * POST /api/admin/pages - Create a new page setting
  */
-export async function POST(req: NextRequest) {
+async function POST__handler(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     
@@ -50,7 +52,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    // Beyaz liste + doğrulama (bilinmeyen alanlar atılır, metinler düz metin, config.i18n temizlenir)
+    const body = sanitizePageInput(await req.json(), false);
+    if (!body.title) {
+      return NextResponse.json({ success: false, error: 'Başlık gerekli' }, { status: 400 });
+    }
+    if (!body.pageId) body.pageId = String(body.title).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || `page-${Date.now()}`;
     const page = new PageSetting({
       ...body,
       createdAt: new Date(),
@@ -75,7 +82,7 @@ export async function POST(req: NextRequest) {
 /**
  * PUT /api/admin/pages - Update page order
  */
-export async function PUT(req: NextRequest) {
+async function PUT__handler(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     
@@ -86,7 +93,13 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const pages = await req.json();
+    const raw = await req.json();
+    if (!Array.isArray(raw)) {
+      return NextResponse.json({ success: false, error: 'Geçersiz veri' }, { status: 400 });
+    }
+    const pages = raw
+      .filter((p) => p && typeof p.pageId === 'string' && Number.isFinite(Number(p.order)))
+      .map((p) => ({ pageId: String(p.pageId).slice(0, 60), order: Math.max(0, Math.trunc(Number(p.order))) }));
     // Update all pages with new order
     const updatePromises = pages.map((page: { pageId: string; order: number }) =>
       PageSetting.findOneAndUpdate(
@@ -107,3 +120,7 @@ export async function PUT(req: NextRequest) {
     );
   }
 }
+
+export const POST = withFxRevalidate(POST__handler);
+
+export const PUT = withFxRevalidate(PUT__handler);

@@ -13,7 +13,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useAppTranslations } from '@/hooks/useAppTranslations';
-import { serviceHref, softwareHref, newsBase, toFxLocale } from '@/content/fixral';
+import { serviceHref, softwareHref, newsBase, toFxLocale, softwareName } from '@/content/fixral';
 import { useFx } from '@/components/fx/FxData';
 import { SearchIcon, CloseIcon, ArrowRight } from '@/components/fx/FxIcons';
 import { pickTranslation, stripHtml } from '@/components/fx/FxCards';
@@ -114,7 +114,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
         });
         const sw = fx.software.map((s): Hit => {
             const x = s.text[L];
-            return { group: 'software', title: s.name, description: x.tagline, href: softwareHref(L, s), hay: norm(`${s.name} ${x.tagline} ${x.kicker} ${x.chips.join(' ')}`) };
+            return { group: 'software', title: softwareName(s, L), description: x.tagline, href: softwareHref(L, s), hay: norm(`${s.name} ${softwareName(s, L)} ${x.tagline} ${x.kicker} ${x.chips.join(' ')}`) };
         });
         return [...svc, ...sw];
     }, [L, fx.services, fx.software]);

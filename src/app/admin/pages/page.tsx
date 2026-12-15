@@ -33,6 +33,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
+import { readPageI18n } from '@/lib/page-i18n';
 
 interface PageItem {
   _id: string;
@@ -44,6 +45,7 @@ interface PageItem {
   isActive: boolean;
   showInNavigation: boolean;
   order: number;
+  config?: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
 }
@@ -68,6 +70,15 @@ export default function AdminPagesPage() {
     description: '',
     icon: '',
     showInNavigation: true
+  });
+  // Dil alanları (config.i18n): İngilizce ad/açıklama ve iki dilde SEO anahtar kelimeleri (virgülle)
+  const [langForm, setLangForm] = useState({ enTitle: '', enDescription: '', trKeywords: '', enKeywords: '' });
+  const buildConfig = (page: PageItem | null) => ({
+    ...(page?.config || {}),
+    i18n: {
+      tr: { keywords: langForm.trKeywords.split(',').map((k) => k.trim()).filter(Boolean) },
+      en: { title: langForm.enTitle.trim(), description: langForm.enDescription.trim(), keywords: langForm.enKeywords.split(',').map((k) => k.trim()).filter(Boolean) },
+    },
   });
 
   useEffect(() => {
@@ -200,6 +211,7 @@ export default function AdminPagesPage() {
       icon: '',
       showInNavigation: true
     });
+    setLangForm({ enTitle: '', enDescription: '', trKeywords: '', enKeywords: '' });
     setIsEditModalOpen(true);
   };
 
@@ -212,6 +224,13 @@ export default function AdminPagesPage() {
       icon: page.icon || '',
       showInNavigation: page.showInNavigation
     });
+    const i18n = readPageI18n(page);
+    setLangForm({
+      enTitle: i18n.en?.title || '',
+      enDescription: i18n.en?.description || '',
+      trKeywords: (i18n.tr?.keywords || []).join(', '),
+      enKeywords: (i18n.en?.keywords || []).join(', '),
+    });
     setIsEditModalOpen(true);
   };
 
@@ -223,7 +242,7 @@ export default function AdminPagesPage() {
         const response = await fetch(`/api/admin/pages/${editingPage._id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(editForm),
+          body: JSON.stringify({ ...editForm, config: buildConfig(editingPage) }),
         });
 
         if (response.ok) {
@@ -239,7 +258,7 @@ export default function AdminPagesPage() {
         const response = await fetch('/api/admin/pages', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(editForm),
+          body: JSON.stringify({ ...editForm, config: buildConfig(null) }),
         });
 
         if (response.ok) {
@@ -491,6 +510,52 @@ export default function AdminPagesPage() {
                 rows={3}
                 required
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-keywords-tr">Anahtar kelimeler (TR)</Label>
+              <Input
+                id="edit-keywords-tr"
+                value={langForm.trKeywords}
+                onChange={(e) => setLangForm({ ...langForm, trKeywords: e.target.value })}
+                className="rounded-lg focus-visible:ring-primary/50"
+                placeholder="3D tarama, tersine mühendislik"
+              />
+            </div>
+            <div className="rounded-lg border border-border p-3 space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground">İngilizce (/en)</p>
+              <div className="space-y-2">
+                <Label htmlFor="edit-title-en">Başlık (EN)</Label>
+                <Input
+                  id="edit-title-en"
+                  value={langForm.enTitle}
+                  onChange={(e) => setLangForm({ ...langForm, enTitle: e.target.value })}
+                  className="rounded-lg focus-visible:ring-primary/50"
+                  maxLength={80}
+                  placeholder="Services"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-description-en">Açıklama (EN)</Label>
+                <Textarea
+                  id="edit-description-en"
+                  value={langForm.enDescription}
+                  onChange={(e) => setLangForm({ ...langForm, enDescription: e.target.value })}
+                  className="rounded-lg focus-visible:ring-primary/50"
+                  rows={3}
+                  maxLength={300}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-keywords-en">Anahtar kelimeler (EN)</Label>
+                <Input
+                  id="edit-keywords-en"
+                  value={langForm.enKeywords}
+                  onChange={(e) => setLangForm({ ...langForm, enKeywords: e.target.value })}
+                  className="rounded-lg focus-visible:ring-primary/50"
+                  placeholder="3D scanning, reverse engineering"
+                />
+              </div>
+              <p className="text-[11px] text-muted-foreground">Boş başlık menüde varsayılan İngilizce adı kullanır. Açıklama ve anahtar kelimeler sayfanın İngilizce meta etiketlerine yazılır.</p>
             </div>
             {/* Icon Picker */}
             <div className="space-y-2">

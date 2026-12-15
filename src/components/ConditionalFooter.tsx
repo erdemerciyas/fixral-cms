@@ -8,7 +8,7 @@ import { useAppTranslations } from '@/hooks/useAppTranslations';
 import { ArrowUp } from 'lucide-react';
 import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { FxLogo, FxWordmark } from '@/components/fx/FxLogo';
-import { serviceHref, softwareHref, toFxLocale } from '@/content/fixral';
+import { serviceHref, softwareHref, toFxLocale, softwareName } from '@/content/fixral';
 import { useFx } from '@/components/fx/FxData';
 import {
   LinkedinLogo,
@@ -33,6 +33,8 @@ interface FooterSettings {
   };
   quickLinks: Array<{
     title: string;
+    /** İngilizce başlık (boşsa Türkçesi) */
+    titleEn?: string;
     url: string;
     isExternal: boolean;
   }>;
@@ -48,6 +50,9 @@ interface FooterSettings {
     companyName: string;
     year: number;
     additionalText: string;
+    /** İngilizce footer metinleri */
+    mainDescriptionEn?: string;
+    additionalTextEn?: string;
   };
   developerInfo: {
     name: string;
@@ -236,12 +241,14 @@ const ConditionalFooter: React.FC = () => {
     if (isExternal || url.startsWith('http') || url.startsWith('mailto:') || url.startsWith('tel:')) return url;
     if (url.startsWith(`/${locale}/`) || url === `/${locale}`) return url;
     let clean = url.startsWith('/') ? url : `/${url}`;
-    clean = clean.replace(/^\/noticias(?=\/|$)/, '/haberler');
+    clean = clean.replace(/^\/(noticias|haberler|news)(?=\/|$)/, lang === 'en' ? '/news' : '/haberler');
     return `/${locale}${clean === '/' ? '' : clean}`;
   };
   const year = settings.copyrightInfo?.year || new Date().getFullYear();
   const company = settings.copyrightInfo?.companyName || site?.siteName || 'FIXRAL';
-  const description = settings.mainDescription || tFx('footer.about');
+  const description = (lang === 'en' ? settings.copyrightInfo?.mainDescriptionEn : settings.mainDescription) || tFx('footer.about');
+  const linkTitle = (l: { title: string; titleEn?: string }) => (lang === 'en' ? l.titleEn?.trim() || l.title : l.title);
+  const rights = (lang === 'en' ? settings.copyrightInfo?.additionalTextEn : settings.copyrightInfo?.additionalText)?.trim() || tFx('footer.rights');
 
   return (
     <footer className="fx-ftr public-theme public-dark" role="contentinfo">
@@ -254,7 +261,7 @@ const ConditionalFooter: React.FC = () => {
             <p>{description}</p>
             <p className="fx-eyebrow">{tFx('footer.slogan')}</p>
             {settings.visibility?.showSocialLinks && socialEntries.length > 0 && (
-              <ul className="fx-ftr__social" aria-label="Sosyal medya">
+              <ul className="fx-ftr__social" aria-label={lang === 'en' ? 'Social media' : 'Sosyal medya'}>
                 {socialEntries.map((item) => {
                   const Icon = socialIconMap[item.key];
                   return (
@@ -279,7 +286,7 @@ const ConditionalFooter: React.FC = () => {
           <div className="fx-ftr__col">
             <h4>{tFx('footer.software')}</h4>
             {fx.software.map((sw) => (
-              <Link key={sw.slug} href={softwareHref(locale, sw)}>{sw.name}</Link>
+              <Link key={sw.slug} href={softwareHref(locale, sw)}>{softwareName(sw, lang)}</Link>
             ))}
             <a href="https://github.com/fixral3d" target="_blank" rel="noopener noreferrer">{tFx('footer.github')}</a>
             {settings.visibility?.showQuickLinks && settings.quickLinks?.length > 0 && (
@@ -287,9 +294,9 @@ const ConditionalFooter: React.FC = () => {
                 <h4 className="fx-ftr__sub">{tFx('footer.site')}</h4>
                 {settings.quickLinks.map((link, index) =>
                   link.isExternal ? (
-                    <a key={index} href={link.url} target="_blank" rel="noopener noreferrer">{link.title}</a>
+                    <a key={index} href={link.url} target="_blank" rel="noopener noreferrer">{linkTitle(link)}</a>
                   ) : (
-                    <Link key={index} href={localize(link.url, false)}>{link.title}</Link>
+                    <Link key={index} href={localize(link.url, false)}>{linkTitle(link)}</Link>
                   ),
                 )}
               </>
@@ -313,7 +320,7 @@ const ConditionalFooter: React.FC = () => {
 
         <div className="fx-ftr__bot">
           <span>
-            © {year} {company}. {settings.copyrightInfo?.additionalText && lang === 'tr' ? settings.copyrightInfo.additionalText : tFx('footer.rights')}
+            © {year} {company}. {rights}
           </span>
           <span className="fx-ftr__meta">
             {settings.visibility?.showDeveloperInfo && settings.developerInfo?.name && (

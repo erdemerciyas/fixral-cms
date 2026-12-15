@@ -126,6 +126,7 @@ export default function PortfolioDetailClient({ project, next, related, slug, la
         url={`${SITE_URL}/${lang}/portfolio/${slug}`}
         images={images}
         baseUrl={SITE_URL}
+        inLanguage={lang === 'en' ? 'en' : 'tr-TR'}
       />
 
       {(cells.length > 0 || hasMedia) && (

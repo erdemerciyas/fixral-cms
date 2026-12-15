@@ -9,6 +9,8 @@ interface PortfolioJsonLdProps {
   authorType?: 'Person' | 'Organization';
   datePublished?: string;
   baseUrl?: string;
+  /** schema.org inLanguage (tr-TR | en) */
+  inLanguage?: string;
 }
 
 // Adds CreativeWork JSON-LD for portfolio/project detail pages
@@ -21,6 +23,7 @@ export default function PortfolioJsonLd({
   authorType = 'Organization',
   datePublished,
   baseUrl,
+  inLanguage,
 }: PortfolioJsonLdProps) {
   const toAbs = (u: string) => {
     if (!u) return u;
@@ -43,6 +46,7 @@ export default function PortfolioJsonLd({
   if (normalizedImages.length > 0) json.image = normalizedImages as unknown as string[];
   if (authorName) json.author = { '@type': authorType, name: authorName } as unknown as Record<string, unknown>;
   if (datePublished) json.datePublished = datePublished as unknown as string;
+  if (inLanguage) json.inLanguage = inLanguage;
 
   return (
     <Script id="ld-creativework" type="application/ld+json" strategy="afterInteractive">

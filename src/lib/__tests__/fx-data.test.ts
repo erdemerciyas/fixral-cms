@@ -1,3 +1,4 @@
+/** @jest-environment node */
 /**
  * Panel ↔ site birleştirme kuralları (src/content/fx-data.ts).
  * Site, hizmetleri panel kayıtlarından (boş alanlar katalogdan) kurar; admin

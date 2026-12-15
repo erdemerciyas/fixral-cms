@@ -1,3 +1,4 @@
+import { sanitizeSiteSeoEn } from '@/lib/page-i18n';
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 import SiteSettings from '../../../../models/SiteSettings';
@@ -58,6 +59,12 @@ const PUT__handler = withSecurity(SecurityConfigs.admin)(async (request: NextReq
       if (updateData[field] !== undefined) {
         filteredData[field] = updateData[field];
       }
+    }
+
+    // İngilizce SEO alanları düz metin olarak doğrulanır (etiket, kontrol karakteri, aşırı uzunluk atılır)
+    const seoConfig = filteredData.seoConfig;
+    if (seoConfig && typeof seoConfig === 'object' && !Array.isArray(seoConfig) && 'en' in seoConfig) {
+      filteredData.seoConfig = { ...seoConfig, en: sanitizeSiteSeoEn((seoConfig as Record<string, unknown>).en) };
     }
 
     console.log('Admin Site Settings Update:', {

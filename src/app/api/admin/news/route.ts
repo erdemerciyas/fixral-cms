@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import News from '@/models/News';
 import slugify from 'slugify';
 import { withFxRevalidate } from '@/lib/fx-revalidate';
+import { withCleanTranslations } from '@/lib/translations-sanitize';
 
 /**
  * GET /api/admin/news - List all news articles for admin
@@ -46,7 +47,8 @@ async function POST__handler(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    // translations (tr/en…) beyaz liste + sanitize
+    const body = withCleanTranslations(await req.json());
 
     let titleForSlug = body.title || '';
     if (!titleForSlug && body.translations) {

@@ -15,10 +15,12 @@ interface Language {
 
 const FALLBACK_LANGUAGES: Language[] = [
   { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
+  { code: 'en', label: 'English', flag: '🇬🇧' },
 ];
 
 const ROUTE_SEGMENT_MAP: Record<string, Record<string, string>> = {
-  tr: { noticias: 'haberler' },
+  tr: { noticias: 'haberler', news: 'haberler' },
+  en: { haberler: 'news', noticias: 'news' },
 };
 
 let cachedLanguages: Language[] | null = null;
@@ -113,7 +115,7 @@ export default function LanguageSwitch({
   /* segmented — FIXRAL header: bölümlü dil anahtarı (fx-lang) */
   if (effectiveVariant === 'segmented') {
     return (
-      <div className={`fx-lang ${className}`} role="group" aria-label="Dil / Idioma">
+      <div className={`fx-lang ${className}`} role="group" aria-label="Dil / Language">
         {languages.map((lang) => (
           <Link
             key={lang.code}

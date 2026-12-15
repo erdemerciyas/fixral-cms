@@ -36,7 +36,7 @@ export default function ProcessSection({ lang, headingLevel = 2 }: { lang: strin
     let cancelled = false
     let ticking = false
     let lastStep = -1
-    const nf = new Intl.NumberFormat('tr-TR')
+    const nf = new Intl.NumberFormat(L === 'en' ? 'en-US' : 'tr-TR')
     const update = () => {
       const vh = window.innerHeight
       let s = 0
