@@ -79,6 +79,9 @@ export default function LanguageSwitch({
     return () => { cancelled = true; };
   }, []);
 
+  // Kullanıcının dil seçimi hatırlanır: dil öneki olmayan adreslerde (/) proxy bu tercihi kullanır
+  const remember = (code: string) => { document.cookie = `NEXT_LOCALE=${code}; path=/; max-age=31536000; samesite=lax`; };
+
   function buildHref(targetLang: string) {
     const segments = pathname.split('/').filter(Boolean);
     if (segments.length === 0) return `/${targetLang}`;
@@ -120,6 +123,7 @@ export default function LanguageSwitch({
           <Link
             key={lang.code}
             href={buildHref(lang.code)}
+            onClick={() => remember(lang.code)}
             hrefLang={lang.code}
             aria-current={lang.code === currentLang ? 'true' : undefined}
             aria-label={lang.label}
@@ -153,7 +157,7 @@ export default function LanguageSwitch({
               <Link
                 key={lang.code}
                 href={buildHref(lang.code)}
-                onClick={() => setIsOpen(false)}
+                onClick={() => { remember(lang.code); setIsOpen(false); }}
                 className={`flex items-center gap-2.5 px-3 py-2 text-sm transition-colors ${
                   currentLang === lang.code
                     ? 'bg-primary/10 text-primary font-medium'
@@ -196,7 +200,7 @@ export default function LanguageSwitch({
               <Link
                 key={lang.code}
                 href={buildHref(lang.code)}
-                onClick={() => setIsOpen(false)}
+                onClick={() => { remember(lang.code); setIsOpen(false); }}
                 className={`flex items-center gap-2.5 px-3 py-2 text-sm transition-colors ${
                   currentLang === lang.code
                     ? 'bg-primary/10 text-primary font-medium'
@@ -238,7 +242,7 @@ export default function LanguageSwitch({
               <Link
                 key={lang.code}
                 href={buildHref(lang.code)}
-                onClick={() => setIsOpen(false)}
+                onClick={() => { remember(lang.code); setIsOpen(false); }}
                 className={`flex items-center gap-2.5 px-3 py-2 text-sm transition-colors ${
                   currentLang === lang.code
                     ? 'bg-primary/10 text-primary font-medium'
@@ -280,7 +284,7 @@ export default function LanguageSwitch({
             <Link
               key={lang.code}
               href={buildHref(lang.code)}
-              onClick={() => setIsOpen(false)}
+              onClick={() => { remember(lang.code); setIsOpen(false); }}
               className={`flex items-center gap-2.5 px-3 py-2.5 text-sm transition-colors ${
                 currentLang === lang.code
                   ? 'bg-primary/10 text-primary font-medium'

@@ -65,12 +65,21 @@ function getLocale(request: NextRequest): string {
     return segments[1];
   }
 
-  const acceptLanguage = request.headers.get('accept-language');
-  if (acceptLanguage) {
-    const preferred = acceptLanguage.split(',')[0].split('-')[0];
-    if (locales.includes(preferred)) return preferred;
-  }
+  // 1) Kullanıcının dil seçiciden yaptığı seçim
+  const saved = request.cookies.get('NEXT_LOCALE')?.value;
+  if (saved && locales.includes(saved)) return saved;
 
+  // 2) Tarayıcı dili Türkçe ise Türkçe
+  const acceptLanguage = request.headers.get('accept-language');
+  const preferred = acceptLanguage ? acceptLanguage.split(',')[0].split('-')[0].trim().toLowerCase() : '';
+  if (preferred === 'tr') return 'tr';
+
+  // 3) Ülke (Vercel): Türkiye → Türkçe, diğer ülkeler → İngilizce
+  const country = request.headers.get('x-vercel-ip-country');
+  if (country) return country.toUpperCase() === 'TR' ? 'tr' : 'en';
+
+  // 4) Ülke bilinmiyorsa tarayıcı dili, o da yoksa varsayılan
+  if (locales.includes(preferred)) return preferred;
   return defaultLocale;
 }
 
