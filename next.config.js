@@ -88,21 +88,6 @@ const nextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'picsum.photos',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.pexels.com',
-        pathname: '/**',
-      },
-      {
         // YouTube küçük resimleri (anasayfa haber/video şeridi)
         protocol: 'https',
         hostname: 'i.ytimg.com',
@@ -112,11 +97,6 @@ const nextConfig = {
         // FX 3D: Cults3D model görselleri ve dosya önizlemeleri
         protocol: 'https',
         hostname: 'images.cults3d.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'placehold.co',
         pathname: '/**',
       },
     ],

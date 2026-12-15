@@ -18,7 +18,7 @@ export const getSliderItems = cache(async () => {
             title: slider.title,
             subtitle: slider.subtitle,
             description: slider.description,
-            image: slider.imageUrl || slider.backgroundImage || 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+            image: slider.imageUrl || slider.backgroundImage || '/images/placeholder.jpg',
             buttonText: slider.buttonText || 'Keşfet',
             buttonLink: slider.buttonLink || '/portfolio',
             badge: slider.badge,

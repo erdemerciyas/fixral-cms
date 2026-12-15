@@ -4,12 +4,7 @@ import { authOptions } from '@/lib/auth';
 import Portfolio from '@/models/Portfolio';
 import Category from '@/models/Category';
 
-const DEFAULT_IMAGE = 'https://picsum.photos/800/600?grayscale';
-const DEFAULT_DETAIL_IMAGES = [
-  'https://picsum.photos/800/600?random=1&grayscale',
-  'https://picsum.photos/800/600?random=2&grayscale',
-  'https://picsum.photos/800/600?random=3&grayscale'
-];
+const DEFAULT_IMAGE = '/images/placeholder.jpg';
 
 // GET - Tekil portfolyo öğesini getir
 export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
@@ -92,7 +87,7 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
       slug: data.slug,
       description: data.description,
       coverImage: data.coverImage || DEFAULT_IMAGE,
-      images: data.images && data.images.length > 0 && data.images[0] ? data.images : DEFAULT_DETAIL_IMAGES,
+      images: data.images && data.images.length > 0 && data.images[0] ? data.images : [],
       technologies: data.technologies,
       client: data.client || '',
       completionDate: data.completionDate || '',
