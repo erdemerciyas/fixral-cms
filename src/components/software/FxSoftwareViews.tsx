@@ -20,7 +20,7 @@ import { flowClass } from '@/components/services/FxServicesViews'
 import { SplitterShowcase, SplitterVideoSection } from './SplitterShowcase'
 import { SPLITTER_SLUG } from '@/content/splitter-showcase'
 import { GEAR_CLASH_SLUG } from '@/content/gear-clash-showcase'
-import { GameEras, GamePlayer, SoftwareGallery, SoftwareVideos, SoftwareWallpaper } from './SoftwareMediaShowcase'
+import { GameEras, GameFaq, GamePlayer, SoftwareGallery, SoftwareVideos, SoftwareWallpaper } from './SoftwareMediaShowcase'
 
 const statusLine = (sw: FxSoftware, status: string) => [status, sw.version ? `v${sw.version}` : ''].filter(Boolean).join(' · ')
 
@@ -181,6 +181,7 @@ export function SoftwareDetailView({ lang, slug }: { lang: string; slug: string 
       {showcase && <SplitterShowcase />}
       {sw.slug === GEAR_CLASH_SLUG && <GameEras />}
       {!showcase && <SoftwareGallery sw={sw} />}
+      {sw.slug === GEAR_CLASH_SLUG && <GameFaq />}
 
       {(flow.length > 0 || tx.facts.length > 0 || related.length > 0) && (
         <section className={`fx-sec ${showcase ? 'fx-sec--tight' : 'fx-sec--alt'}`}>

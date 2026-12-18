@@ -8,6 +8,7 @@ import { SOFTWARE, softwareName, toFxLocale, type FxLocale, type SoftwareDef } f
 import { FX_LOCALES } from '@/content/fx-data';
 import { getFxData } from '@/lib/fx-data-server';
 import { SPLITTER_SLUG, splitterShowcase } from '@/content/splitter-showcase';
+import { GEAR_CLASH_FAQ, GEAR_CLASH_SEO, GEAR_CLASH_SLUG } from '@/content/gear-clash-showcase';
 
 /** Panelde aktif olan yazılımı bulur (pasif kayıt 404 verir) */
 async function findSoftware(slug: string) {
@@ -53,13 +54,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const tx = available.includes(L) ? sw.text[L] : sw.text.tr;
   const name = softwareName(sw, L);
   const long = tx.tagline ? `${name}: ${tx.tagline.replace(/\.$/, '')}` : name;
-  const title = `${long.length <= 62 ? long : [name, tx.kicker].filter(Boolean).join(' · ')} | Fixral`;
-  const description = clampDescription(tx.lede || tx.tagline || name);
+  // Oyun: arama niyetine göre yazılmış başlık, açıklama ve anahtar kelimeler
+  const seo = sw.slug === GEAR_CLASH_SLUG && available.includes(L) ? GEAR_CLASH_SEO[L] : undefined;
+  const title = seo ? `${seo.title} | Fixral` : `${long.length <= 62 ? long : [name, tx.kicker].filter(Boolean).join(' · ')} | Fixral`;
+  const description = seo ? seo.description : clampDescription(tx.lede || tx.tagline || name);
   const alternates = generateAlternates(`/software/${sw.slug}`, L, { available });
+  const images = generateOgImages(absUrl(sw.media?.share || sw.media?.cover), name);
   return {
     title,
     description,
+    ...(seo ? { keywords: seo.keywords } : {}),
     alternates,
+    twitter: { card: 'summary_large_image', title, description, images: images.map((i) => i.url) },
     openGraph: {
       title,
       description,
@@ -67,7 +73,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: 'website',
       locale: ogLocale(L),
       alternateLocale: available.length > 1 ? [ogAlternateLocale(L)] : undefined,
-      images: generateOgImages(absUrl(sw.media?.share || sw.media?.cover), name),
+      images,
     },
   };
 }
@@ -92,7 +98,7 @@ export default async function SoftwareDetailPage({ params }: PageProps) {
           { name, item: url },
         ]}
       />
-      <SchemaMarkup
+      {sw.slug !== GEAR_CLASH_SLUG && <SchemaMarkup
         schema={{
           '@context': 'https://schema.org',
           '@type': 'SoftwareApplication',
@@ -113,7 +119,7 @@ export default async function SoftwareDetailPage({ params }: PageProps) {
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
           author: { '@type': 'Organization', name: 'FIXRAL', url: SITE_URL },
         }}
-      />
+      />}
       {sw.repo && <SchemaMarkup
         schema={{
           '@context': 'https://schema.org',
@@ -124,6 +130,42 @@ export default async function SoftwareDetailPage({ params }: PageProps) {
           ...(sw.version ? { version: sw.version } : {}),
         }}
       />}
+      {sw.slug === GEAR_CLASH_SLUG && <>
+        <SchemaMarkup
+          schema={{
+            '@context': 'https://schema.org',
+            '@type': 'VideoGame',
+            name,
+            alternateName: [sw.name, 'Gear Clash'].filter((n) => n !== name),
+            description: GEAR_CLASH_SEO[L].description,
+            url,
+            inLanguage: ['tr', 'en'],
+            genre: L === 'en' ? ['Strategy', 'Merge', 'Auto battler', 'Casual'] : ['Strateji', 'Birleştirme (merge)', 'Otomatik savaş', 'Gündelik'],
+            gamePlatform: ['Web browser', 'Android'],
+            operatingSystem: 'Web, Android',
+            applicationCategory: 'GameApplication',
+            applicationSubCategory: L === 'en' ? 'Strategy game' : 'Strateji oyunu',
+            playMode: 'SinglePlayer',
+            numberOfPlayers: { '@type': 'QuantitativeValue', value: 1 },
+            keywords: GEAR_CLASH_SEO[L].keywords.join(', '),
+            ...(sw.media?.cover ? { image: absUrl(sw.media.cover) } : {}),
+            ...(sw.media?.gallery?.length ? { screenshot: sw.media.gallery.map(([src]) => absUrl(src)) } : {}),
+            isAccessibleForFree: true,
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY', availability: 'https://schema.org/InStock', url: `${url}#play` },
+            potentialAction: { '@type': 'PlayAction', target: `${url}#play` },
+            author: { '@type': 'Organization', name: 'FIXRAL', url: SITE_URL },
+            publisher: { '@type': 'Organization', name: 'FIXRAL', url: SITE_URL },
+          }}
+        />
+        <SchemaMarkup
+          schema={{
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            inLanguage: inLanguage(L),
+            mainEntity: GEAR_CLASH_FAQ[L].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+          }}
+        />
+      </>}
       {sw.slug === SPLITTER_SLUG && <>
         {splitterShowcase(L).videos.map((v) => (
           <SchemaMarkup

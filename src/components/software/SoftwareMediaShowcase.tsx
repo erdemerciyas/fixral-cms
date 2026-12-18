@@ -11,10 +11,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { FxSectionHead } from '@/components/fx/FxSectionHead'
 import type { FxSoftware } from '@/content/fx-data'
 import { cld, mediaCaption, softwareName, toFxLocale, type FxLocale } from '@/content/fixral'
-import { GEAR_CLASH_ERAS, GEAR_CLASH_PLAY } from '@/content/gear-clash-showcase'
+import { GEAR_CLASH_ERAS, GEAR_CLASH_FAQ, GEAR_CLASH_PLAY } from '@/content/gear-clash-showcase'
 import { useLocale } from '@/hooks/useLocale'
 import { YouTubeLite } from './SplitterShowcase'
-import { PlayIcon } from '@/components/fx/FxIcons'
+import { ArrowRight, PlayIcon } from '@/components/fx/FxIcons'
 
 /** Arayüz metinleri (TR / EN) */
 const T = {
@@ -29,6 +29,7 @@ const T = {
     fullscreen: 'Tam ekran', newTab: 'Yeni sekmede aç',
     playNotes: ['Kurulum ve üyelik yok; telefon, tablet ve bilgisayarda çalışır.', 'İlerlemen bu cihazda, tarayıcında saklanır.', 'Ses için oyuna bir kez dokunman yeterli.'],
     storeSoon: 'Çok yakında', storeName: 'Google Play', storeNote: "Android sürümü çok yakında Google Play'de.",
+    faqEyebrow: 'Sıkça sorulanlar', faqTitle: 'Merak edilenler',
   },
   en: {
     videoPick: 'Choose a video', videoWord: 'video', gameVideos: 'Gameplay videos', inAction: (n: string) => `${n} in action`,
@@ -41,6 +42,7 @@ const T = {
     fullscreen: 'Fullscreen', newTab: 'Open in a new tab',
     playNotes: ['No install or sign-up; runs on phone, tablet and desktop.', 'Your progress is saved in this browser, on this device.', 'Tap the game once to turn on sound.'],
     storeSoon: 'Coming soon', storeName: 'Google Play', storeNote: 'The Android version is coming soon to Google Play.',
+    faqEyebrow: 'FAQ', faqTitle: 'Common questions',
   },
 }
 const useL = (): { L: FxLocale; t: (typeof T)['tr'] } => {
@@ -273,6 +275,29 @@ export function GamePlayer({ sw }: { sw: FxSoftware }) {
               <p>{t.storeNote}</p>
             </div>
           </aside>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Gear Clash SSS: sayfadaki metin, FAQPage yapılandırılmış verisiyle birebir aynıdır */
+export function GameFaq() {
+  const { L, t } = useL()
+  return (
+    <section className="fx-sec" aria-labelledby="fx-game-faq">
+      <div className="fx-wrap fx-spl-faq">
+        <div className="fx-spl-faq__head">
+          <FxSectionHead id="fx-game-faq" eyebrow={t.faqEyebrow} title={t.faqTitle} />
+          <a className="fx-btn fx-btn--primary" href="#play"><PlayIcon width={16} height={16} /> {t.play}</a>
+        </div>
+        <div className="fx-spl-faq__list">
+          {GEAR_CLASH_FAQ[L].map(([q, a]) => (
+            <details key={q}>
+              <summary>{q}<ArrowRight /></summary>
+              <p>{a}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>

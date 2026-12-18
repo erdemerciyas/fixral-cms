@@ -60,7 +60,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         });
         visibleSoftware(fx.software).forEach((sw) => {
             const locales = SEO_LOCALES.filter((l) => l === 'tr' || !!(sw.text[l]?.tagline?.trim() || sw.text[l]?.lede?.trim()));
-            dynamicUrls.push(...localized(`/software/${sw.slug}`, { changeFrequency: 'monthly', priority: 0.7, locales }));
+            const images = [sw.media?.cover, ...(sw.media?.gallery ?? []).map(([src]) => src)].filter((u): u is string => !!u?.startsWith('http'));
+            dynamicUrls.push(...localized(`/software/${sw.slug}`, { changeFrequency: 'monthly', priority: 0.7, locales }).map((e) => (images.length ? { ...e, images } : e)));
         });
     } catch (error) {
         console.error('Sitemap hizmet/yazılım URL\'leri oluşturulurken hata:', error);
