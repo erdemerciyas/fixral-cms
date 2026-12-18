@@ -15,6 +15,7 @@ import { cld, softwareHref, toFxLocale, softwareName } from '@/content/fixral'
 import type { FxSoftware } from '@/content/fx-data'
 import { useFx } from '../FxData'
 import { ArrowRight, GithubIcon } from '../FxIcons'
+import { GEAR_CLASH_SLUG } from '@/content/gear-clash-showcase'
 
 const ROTATE_MS = 7000
 
@@ -44,6 +45,9 @@ function FeaturedSlide({ sw, lang, active }: { sw: FxSoftware; lang: string; act
             <Link className="fx-btn fx-btn--primary" href={softwareHref(lang, sw)}>
               {game ? t('featured.ctaGame') : t('launch.details')} <ArrowRight />
             </Link>
+            {game && sw.slug === GEAR_CLASH_SLUG && (
+              <Link className="fx-btn fx-btn--ghost" href={`${softwareHref(lang, sw)}#play`}>{t('featured.ctaPlay')}</Link>
+            )}
             {sw.repo && (
               <a className="fx-btn fx-btn--ghost" href={sw.repo} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.repoFor', { name: softwareName(sw, toFxLocale(lang)) })}>
                 <GithubIcon /> {t('software.github')}

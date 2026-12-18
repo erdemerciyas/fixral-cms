@@ -81,3 +81,27 @@
 .fx-game-eras h3 { margin: 0; font-family: var(--fx-f-display); font-size: 19px; line-height: 26px; font-weight: 700; }
 .fx-game-eras p { margin: 0; font-size: 14px; line-height: 20px; color: var(--fx-ink-muted); }
 @media (prefers-reduced-motion: reduce) { .fx-game__cover, .fx-game-shots button { transition: none; } }
+
+/* ------------------------------------------ Ürün sayfası: web'de oyna */
+.fx-game-play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 24px; align-items: start; }
+.fx-game-play__stage { position: relative; aspect-ratio: 16 / 10; max-height: 82svh; border-radius: var(--fx-r-lg); overflow: hidden; background: #0B111D; box-shadow: 0 0 0 1px var(--fx-line), 0 30px 60px -30px rgba(0,0,0,.7); }
+.fx-game-play__stage:fullscreen { aspect-ratio: auto; max-height: none; border-radius: 0; }
+.fx-game-play__stage iframe { display: block; width: 100%; height: 100%; border: 0; }
+.fx-game-play__start { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.fx-game-play__start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--fx-ease); }
+.fx-game-play__start::before { content: ''; position: absolute; inset: 0; z-index: 1; background: rgba(8,12,20,.45); transition: background .4s var(--fx-ease); }
+.fx-game-play__start:hover img { transform: scale(1.03); }
+.fx-game-play__start:hover::before { background: rgba(8,12,20,.3); }
+.fx-game-play__start .fx-btn { position: relative; z-index: 2; pointer-events: none; }
+.fx-game-play__start:focus-visible { outline: 2px solid var(--fx-brand-accent); outline-offset: -4px; }
+.fx-game-play__side { display: grid; gap: 18px; align-content: start; }
+.fx-game-play__tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.fx-game-play__notes { display: grid; gap: 8px; margin: 0; padding: 0 0 0 18px; font-size: 14px; line-height: 20px; color: var(--fx-ink-muted); }
+.fx-game-store { display: grid; gap: 6px; justify-items: start; padding: 16px 18px; border: 1px solid var(--fx-line); border-radius: var(--fx-r-lg); background: var(--fx-bg-alt); }
+.fx-game-store p { margin: 0; font-size: 14px; line-height: 20px; color: var(--fx-ink-muted); }
+.fx-game-store .fx-game-store__name { display: flex; align-items: center; gap: 8px; font-family: var(--fx-f-display); font-size: 19px; line-height: 26px; font-weight: 700; color: var(--fx-ink); }
+@media (max-width: 900px) {
+  .fx-game-play { grid-template-columns: minmax(0, 1fr); }
+  .fx-game-play__stage { aspect-ratio: 9 / 16; max-height: 78svh; }
+}
+@media (prefers-reduced-motion: reduce) { .fx-game-play__start img, .fx-game-play__start::before { transition: none; } }

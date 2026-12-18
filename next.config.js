@@ -40,7 +40,15 @@ const nextConfig = {
       { source: '/tr/services/3d-baski-hizmetleri', destination: '/tr/services/3d-baski', permanent: true },
       { source: '/tr/services/prototipleme-hizmetleri', destination: '/tr/services/3d-baski', permanent: true },
       { source: '/tr/services/kurumsal-bireysel-yazilim', destination: '/tr/services/cnc-cam', permanent: true },
+      // Oyunun web sürümü göreli adreslerle derlenir: klasör adresi index.html'e gider (sondaki / kaldırılınca varlıklar bozulmasın)
+      { source: '/play/gear-clash', destination: '/play/gear-clash/index.html', permanent: false },
     ];
+  },
+  // Gear Clash web sürümü fixral.com altından sunulur (ürün sayfasındaki oynatıcı); kaynak adres ziyaretçiye görünmez
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: '/play/gear-clash/:path+', destination: 'https://gear-clash.vercel.app/:path+' }],
+    };
   },
   typescript: {
     ignoreBuildErrors: false,

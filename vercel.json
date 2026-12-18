@@ -9,7 +9,7 @@
   },
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!play/).*)",
       "headers": [
         {
           "key": "X-Frame-Options",
@@ -55,6 +55,20 @@
           "key": "X-DNS-Prefetch-Control",
           "value": "off"
         }
+      ]
+    },
+    {
+      "source": "/play/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'self'" },
+        { "key": "X-Robots-Tag", "value": "noindex" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains; preload" },
+        { "key": "Cross-Origin-Embedder-Policy", "value": "unsafe-none" },
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
+        { "key": "Cross-Origin-Resource-Policy", "value": "same-origin" }
       ]
     },
     {

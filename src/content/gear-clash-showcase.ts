@@ -7,6 +7,8 @@
 import type { Localized } from './fixral'
 
 export const GEAR_CLASH_SLUG = 'gear-clash'
+/** Web sürümü fixral.com altından sunulur (next.config rewrites → /play/gear-clash) */
+export const GEAR_CLASH_PLAY = '/play/gear-clash/index.html'
 
 /** Cloudinary → fixral/software/gear-clash */
 const DIR = 'https://res.cloudinary.com/dlgnbhq8l/image/upload/f_auto,q_auto/fixral/software/gear-clash'

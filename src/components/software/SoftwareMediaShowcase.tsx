@@ -11,9 +11,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { FxSectionHead } from '@/components/fx/FxSectionHead'
 import type { FxSoftware } from '@/content/fx-data'
 import { cld, mediaCaption, softwareName, toFxLocale, type FxLocale } from '@/content/fixral'
-import { GEAR_CLASH_ERAS } from '@/content/gear-clash-showcase'
+import { GEAR_CLASH_ERAS, GEAR_CLASH_PLAY } from '@/content/gear-clash-showcase'
 import { useLocale } from '@/hooks/useLocale'
 import { YouTubeLite } from './SplitterShowcase'
+import { PlayIcon } from '@/components/fx/FxIcons'
 
 /** Arayüz metinleri (TR / EN) */
 const T = {
@@ -24,6 +25,10 @@ const T = {
     wallEyebrow: 'Duvar kağıdı', wallGame: 'Beş çağ, tek savaş alanı.', wallAlt: (n: string) => `${n} duvar kağıdı`, wallTag: (n: string) => `${n} · duvar kağıdı`,
     wallFile: 'duvar-kagidi', wallDownload: 'Duvar kağıdını indir',
     erasEyebrow: '5 çağ · 80 seviye', erasTitle: "Taş Devri'nden Gelecek'e tek sefer.", battlefield: 'savaş alanı',
+    playEyebrow: "Web'de oyna", playTitle: 'Tarayıcında hemen oyna.', play: 'Oyunu başlat', playFor: (n: string) => `${n}: web sürümü`,
+    fullscreen: 'Tam ekran', newTab: 'Yeni sekmede aç',
+    playNotes: ['Kurulum ve üyelik yok; telefon, tablet ve bilgisayarda çalışır.', 'İlerlemen bu cihazda, tarayıcında saklanır.', 'Ses için oyuna bir kez dokunman yeterli.'],
+    storeSoon: 'Çok yakında', storeName: 'Google Play', storeNote: "Android sürümü çok yakında Google Play'de.",
   },
   en: {
     videoPick: 'Choose a video', videoWord: 'video', gameVideos: 'Gameplay videos', inAction: (n: string) => `${n} in action`,
@@ -32,6 +37,10 @@ const T = {
     wallEyebrow: 'Wallpaper', wallGame: 'Five ages, one battlefield.', wallAlt: (n: string) => `${n} wallpaper`, wallTag: (n: string) => `${n} · wallpaper`,
     wallFile: 'wallpaper', wallDownload: 'Download wallpaper',
     erasEyebrow: '5 ages · 80 levels', erasTitle: 'From the Stone Age to the Future in one run.', battlefield: 'battlefield',
+    playEyebrow: 'Play on the web', playTitle: 'Play it now in your browser.', play: 'Start the game', playFor: (n: string) => `${n}: web version`,
+    fullscreen: 'Fullscreen', newTab: 'Open in a new tab',
+    playNotes: ['No install or sign-up; runs on phone, tablet and desktop.', 'Your progress is saved in this browser, on this device.', 'Tap the game once to turn on sound.'],
+    storeSoon: 'Coming soon', storeName: 'Google Play', storeNote: 'The Android version is coming soon to Google Play.',
   },
 }
 const useL = (): { L: FxLocale; t: (typeof T)['tr'] } => {
@@ -213,6 +222,58 @@ export function GameEras() {
             </li>
           ))}
         </ol>
+      </div>
+    </section>
+  )
+}
+
+/** Web sürümü: tıklayınca yüklenen gömülü oynatıcı (oyun ağır; sayfa açılışında indirilmez) + Google Play duyurusu */
+export function GamePlayer({ sw }: { sw: FxSoftware }) {
+  const { L, t } = useL()
+  const name = softwareName(sw, L)
+  const box = useRef<HTMLDivElement>(null)
+  const [on, setOn] = useState(false)
+  const poster = sw.media?.wallpaper || sw.media?.cover
+  const fullscreen = () => {
+    const el = box.current
+    if (el?.requestFullscreen) el.requestFullscreen().catch(() => window.open(GEAR_CLASH_PLAY, '_blank'))
+    else window.open(GEAR_CLASH_PLAY, '_blank') // iPhone Safari: öğe tam ekranı yok
+  }
+  return (
+    <section id="play" className="fx-sec fx-sec--tight" aria-labelledby="fx-game-play">
+      <div className="fx-wrap">
+        <FxSectionHead id="fx-game-play" eyebrow={t.playEyebrow} title={t.playTitle} />
+        <div className="fx-game-play">
+          <div ref={box} className="fx-game-play__stage">
+            {on ? (
+              <iframe src={GEAR_CLASH_PLAY} title={t.playFor(name)} allow="fullscreen; autoplay; gamepad; identity-credentials-get" allowFullScreen />
+            ) : (
+              <button type="button" className="fx-game-play__start" onClick={() => setOn(true)}>
+                {poster && <img src={cld(poster, 'f_auto,q_auto,w_1400')} alt="" loading="lazy" decoding="async" />}
+                <span className="fx-btn fx-btn--primary"><PlayIcon width={16} height={16} /> {t.play}</span>
+              </button>
+            )}
+          </div>
+          <aside className="fx-game-play__side">
+            {on && (
+              <div className="fx-game-play__tools">
+                <button type="button" className="fx-btn fx-btn--ghost" onClick={fullscreen}>{t.fullscreen}</button>
+                <a className="fx-btn fx-btn--ghost" href={GEAR_CLASH_PLAY} target="_blank" rel="noopener">{t.newTab}</a>
+              </div>
+            )}
+            <ul className="fx-game-play__notes">
+              {t.playNotes.map((n) => <li key={n}>{n}</li>)}
+            </ul>
+            <div className="fx-game-store" role="note">
+              <span className="fx-tag">{t.storeSoon}</span>
+              <p className="fx-game-store__name">
+                <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="currentColor" d="M4 2.6v18.8c0 .5.5.8.9.6l10.8-10-10.8-10c-.4-.2-.9.1-.9.6zm12.9 8.3L6.3 1.9l11.9 6.8-1.3 2.2zm0 2.2 1.3 2.2-11.9 6.8 10.6-9zm2.5-3.6 2.4 1.4c.6.3.6 1.2 0 1.5l-2.4 1.4-1.6-2.2 1.6-2.1z" /></svg>
+                {t.storeName}
+              </p>
+              <p>{t.storeNote}</p>
+            </div>
+          </aside>
+        </div>
       </div>
     </section>
   )

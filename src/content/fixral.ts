@@ -416,12 +416,12 @@ export const SOFTWARE: SoftwareDef[] = [
     },
     text: {
       tr: {
-        kicker: 'Mobil + web oyun · strateji', status: 'Yeni · yakında', tagline: 'Dişlileri birleştir, orduyu kur, çağları fethet.',
+        kicker: 'Mobil + web oyun · strateji', status: 'Web\'de oynanabilir · Android yakında', tagline: 'Dişlileri birleştir, orduyu kur, çağları fethet.',
         lede: 'Gear Clash: Çağlar, dişli birleştirme bulmacasını otomatik savaşla buluşturan mobil strateji oyunumuz. Dişlileri tahtaya yerleştirip birleştiriyor, kasnakla zinciri döndürüyorsunuz; güç alan her dişli bir savaşçı üretir ve ordunuz Taş Devri\'nden Gelecek\'e uzanan 5 çağ ve 80 seviye boyunca düşman kalesini yıkmaya yürür. Telefonda, tablette ve tarayıcıda; dikey ya da yatay oynanır.',
-        chips: ['5 çağ · 80 seviye', '8 savaşçı rolü', 'Merge + auto-battler', 'Android · PWA', 'TR · EN'],
+        chips: ['5 çağ · 80 seviye', '8 savaşçı rolü', 'Merge + auto-battler', 'Web\'de oyna · Android yakında', 'TR · EN'],
         facts: [
           ['Tür', 'Dişli birleştirme (merge) + otomatik savaş (auto-battler) strateji'],
-          ['Platform', 'Android · tarayıcı ve kurulabilir web uygulaması (PWA) · telefon ve tablet, dikey + yatay'],
+          ['Platform', 'Web: tarayıcıda hemen oyna, kurulum yok (PWA) · Android: Google Play\'de çok yakında · telefon ve tablet, dikey + yatay'],
           ['İçerik', '5 çağ · 80 seviye · her seviye 5 bölümlük kale kuşatması · bosslar · son çağdan sonra sonsuz mod'],
           ['Motor', 'three.js · Vite · WebAudio ile kendi ses motoru · Capacitor (Android)'],
           ['Dil', 'Türkçe · English'],
@@ -433,17 +433,17 @@ export const SOFTWARE: SoftwareDef[] = [
           ['5 çağ, 80 seviye', 'Taş Devri, Antik Çağ, Orta Çağ, Sanayi Çağı ve Gelecek. Her çağın kendi savaşçıları, düşmanları, silahları, haritası ve efektleri var; son bossu yenen sonsuz moda geçer.'],
           ['Bosslar ve taktik', 'Her 8 seviyede bir dev canavar ya da çağ komutanı. Saldırısı yere çizilen kırmızı uyarıyla önceden belli olur. Dalga istihbaratı hangi birliğinizin hangi düşmana etkili olduğunu söyler.'],
           ['Yaşayan dünya', 'Mevsimler, gece / gündüz ve deprem, kasırga, sel, meteor gibi 15 doğal afet. 3D zaman çizelgesi haritası çağdan çağa akarak açılır; rakip, ordunuza ve hamlelerinize göre kendini ayarlar.'],
-          ['Mobil öncelikli', 'Tek parmakla oynanır. Cihaz kademeleri, LOD modeller ve önceden işlenmiş ses sayesinde giriş seviyesi telefonlarda da akıcı; Android uygulaması ve kurulabilir web sürümü.'],
+          ['Mobil öncelikli', 'Tek parmakla oynanır. Cihaz kademeleri, LOD modeller ve önceden işlenmiş ses sayesinde giriş seviyesi telefonlarda da akıcı; tarayıcıda hemen oynanan web sürümü ve Google Play\'de çok yakında çıkacak Android uygulaması.'],
         ],
         flow: [['Kur', 'Dişlileri tahtaya yerleştir'], ['Birleştir', 'Aynı dişliler seviye atlar'], ['Döndür', 'Kasnak zinciri güçlendirir'], ['Savaş', 'Ordun kaleye yürür']],      },
       en: {
         name: 'Gear Clash: Ages',
-        kicker: 'Mobile + web game · strategy', status: 'New · coming soon', tagline: 'Merge gears, build an army, conquer the ages.',
+        kicker: 'Mobile + web game · strategy', status: 'Playable on the web · Android coming soon', tagline: 'Merge gears, build an army, conquer the ages.',
         lede: 'Gear Clash: Ages is our mobile strategy game that pairs a gear-merging puzzle with auto-battles. You place and merge gears on the board and spin the chain with a pulley; every powered gear spawns a fighter, and your army marches to destroy the enemy fortress across 5 ages and 80 levels, from the Stone Age to the Future. It plays on phone, tablet and browser, in portrait or landscape.',
-        chips: ['5 ages · 80 levels', '8 fighter roles', 'Merge + auto-battler', 'Android · PWA', 'TR · EN'],
+        chips: ['5 ages · 80 levels', '8 fighter roles', 'Merge + auto-battler', 'Play on web · Android soon', 'TR · EN'],
         facts: [
           ['Genre', 'Gear-merging + auto-battler strategy'],
-          ['Platform', 'Android · browser and installable web app (PWA) · phone and tablet, portrait + landscape'],
+          ['Platform', 'Web: play now in your browser, no install (PWA) · Android: coming soon to Google Play · phone and tablet, portrait + landscape'],
           ['Content', '5 ages · 80 levels · each level a 5-stage fortress siege · bosses · endless mode after the final age'],
           ['Engine', 'three.js · Vite · custom audio engine on WebAudio · Capacitor (Android)'],
           ['Language', 'Türkçe · English'],
@@ -455,7 +455,7 @@ export const SOFTWARE: SoftwareDef[] = [
           ['5 ages, 80 levels', 'Stone Age, Ancient Age, Middle Ages, Industrial Age and Future. Each age has its own fighters, enemies, weapons, map and effects; beat the final boss and you enter endless mode.'],
           ['Bosses and tactics', 'A giant beast or an age commander every 8 levels. Its attack is telegraphed by a red warning drawn on the ground. Wave intel tells you which of your units is effective against which enemy.'],
           ['A living world', 'Seasons, day / night and 15 natural disasters such as earthquakes, hurricanes, floods and meteors. The 3D timeline map unfolds from age to age; the opponent adapts to your army and your moves.'],
-          ['Mobile first', 'Playable with one finger. Device tiers, LOD models and pre-rendered audio keep it smooth even on entry-level phones; available as an Android app and an installable web version.'],
+          ['Mobile first', 'Playable with one finger. Device tiers, LOD models and pre-rendered audio keep it smooth even on entry-level phones. Play the web version in your browser now; the Android app is coming soon to Google Play.'],
         ],
         flow: [['Build', 'Place gears on the board'], ['Merge', 'Identical gears level up'], ['Spin', 'The pulley powers the chain'], ['Fight', 'Your army marches on the fortress']],
 

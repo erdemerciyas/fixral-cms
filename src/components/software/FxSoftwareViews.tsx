@@ -20,7 +20,7 @@ import { flowClass } from '@/components/services/FxServicesViews'
 import { SplitterShowcase, SplitterVideoSection } from './SplitterShowcase'
 import { SPLITTER_SLUG } from '@/content/splitter-showcase'
 import { GEAR_CLASH_SLUG } from '@/content/gear-clash-showcase'
-import { GameEras, SoftwareGallery, SoftwareVideos, SoftwareWallpaper } from './SoftwareMediaShowcase'
+import { GameEras, GamePlayer, SoftwareGallery, SoftwareVideos, SoftwareWallpaper } from './SoftwareMediaShowcase'
 
 const statusLine = (sw: FxSoftware, status: string) => [status, sw.version ? `v${sw.version}` : ''].filter(Boolean).join(' · ')
 
@@ -36,6 +36,9 @@ function SoftwareLinks({ sw }: { sw: FxSoftware }) {
   const L = toFxLocale(useLocale())
   return (
     <div className="fx-sw-links" role="group" aria-label={t('swPage.linksLabel', { name: softwareName(sw, L) })}>
+      {sw.slug === GEAR_CLASH_SLUG && (
+        <a className="fx-btn fx-btn--primary" href="#play">{t('featured.ctaPlay')} <ArrowRight /></a>
+      )}
       {sw.url && (
         <a className="fx-btn fx-btn--primary" href={sw.url} target="_blank" rel="noopener noreferrer" aria-label={t('swPage.openFor', { name: softwareName(sw, L) })}>
           {t('software.open')} <ExternalIcon />
@@ -158,6 +161,7 @@ export function SoftwareDetailView({ lang, slug }: { lang: string; slug: string 
       />
 
       {showcase && <SplitterVideoSection />}
+      {sw.slug === GEAR_CLASH_SLUG && <GamePlayer sw={sw} />}
       {!showcase && <SoftwareVideos sw={sw} />}
       <SoftwareWallpaper sw={sw} />
 

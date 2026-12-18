@@ -163,7 +163,8 @@ export async function proxy(request: NextRequest) {
     pathname.includes('.') ||
     pathname.startsWith('/favicon') ||
     pathname.startsWith('/robots') ||
-    pathname.startsWith('/sitemap')
+    pathname.startsWith('/sitemap') ||
+    pathname.startsWith('/play/') // oyunun web sürümü (next.config rewrites)
   ) {
     return NextResponse.next();
   }
@@ -293,6 +294,8 @@ export async function proxy(request: NextRequest) {
   const pageType = getPageType(pathname);
   const secureResponse = SecurityHeaders.apply(response, {
     contentSecurityPolicy: SecurityHeaders.getCSPForPage(pageType),
+    // Gömülü oyunun Google girişi açılır pencereyle döner (FedCM'siz tarayıcılar): pencere bağı kopmamalı
+    ...(/\/software\/gear-clash$/.test(pathname) ? { crossOriginOpenerPolicy: 'same-origin-allow-popups' } : {}),
   });
 
   if (pathname.startsWith('/admin')) {
