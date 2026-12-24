@@ -211,8 +211,6 @@ export async function POST(request: NextRequest) {
     // Log successful contact
     logger.info('Contact form submitted successfully', 'CONTACT', {
       ip: clientIP,
-      email: email,
-      subject: subject,
       responseTime: Date.now() - startTime
     });
 

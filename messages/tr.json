@@ -157,7 +157,9 @@
     "about": "Hakkımda",
     "offline": "Çevrimdışı",
     "software": "Yazılımlar",
-    "fx3d": "FX 3D"
+    "fx3d": "FX 3D",
+    "privacy": "KVKK Aydınlatma Metni",
+    "cookies": "Çerez Politikası"
   },
   "hero": {
     "title": "Fixral — Dijital Çözümler ve Hizmetler",
@@ -1036,5 +1038,22 @@
       "customCta": "Teklif al",
       "previewCol": "Önizleme"
     }
+  },
+  "consent": {
+    "title": "Çerezler ve gizlilik",
+    "body": "Yalnızca siteyi çalıştıran ve seçiminizi hatırlayan kayıtları kullanıyoruz: dil seçiminiz 1 yıl, tema seçiminiz siz silene kadar cihazınızda kalır. Reklam veya izleme çerezi yok.",
+    "bodyAnalytics": "Dil seçiminizi 1 yıl, tema seçiminizi siz silene kadar cihazınızda saklarız; bunlar sitenin çalışması içindir. İzin verirseniz ziyaret istatistiği için Google Analytics (üçüncü taraf) çerezleri de kullanılır ve bu veriler yurt dışındaki Google sunucularına aktarılır. İzin vermezseniz yüklenmez; site aynı şekilde çalışır.",
+    "accept": "Kabul et",
+    "reject": "Reddet",
+    "ok": "Anladım",
+    "currentGranted": "Şu anki seçiminiz: istatistik çerezlerine izin verildi.",
+    "currentDenied": "Şu anki seçiminiz: istatistik çerezleri reddedildi.",
+    "cookiesLink": "Çerez Politikası",
+    "privacyLink": "KVKK Aydınlatma Metni",
+    "manage": "Çerez tercihleri",
+    "legalLabel": "Yasal bilgiler",
+    "formNote": "Bilgileriniz yalnızca talebinizi yanıtlamak için işlenir. Ayrıntılar:",
+    "registerNote": "Bilgileriniz yalnızca hesabınızı oluşturmak ve yönetmek için işlenir. Ayrıntılar:",
+    "youtubeNote": "Bir videoyu oynattığınızda YouTube (Google) sunucularına bağlanılır ve YouTube kendi çerezlerini kullanabilir."
   }
 }

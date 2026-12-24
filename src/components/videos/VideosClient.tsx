@@ -105,6 +105,7 @@ function VideoModal({ video, onClose, labels }: { video: Video; onClose: () => v
 /* ================================================================== */
 export default function VideosClient({ lang }: { lang?: string }) {
   const { t, locale } = useAppTranslations('fx');
+  const { t: tConsent } = useAppTranslations('consent');
   const L = toFxLocale(lang || locale);
   const dateLocale = L === 'en' ? 'en-US' : 'tr-TR';
 
@@ -247,6 +248,8 @@ export default function VideosClient({ lang }: { lang?: string }) {
       <section id="video-content" className="fx-sec fx-sec--tight" aria-labelledby="fx-videos-filters-label">
         <div className="fx-wrap">
           <h2 id="fx-videos-filters-label" className="sr-only">{t('videos.filtersLabel')}</h2>
+
+          <p className="fx-small fx-muted mb-6">{tConsent('youtubeNote')}</p>
 
           {/* Filtreler */}
           <div className="fx-vbar">

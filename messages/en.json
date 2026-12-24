@@ -157,7 +157,9 @@
     "about": "About",
     "offline": "Offline",
     "software": "Software",
-    "fx3d": "FX 3D"
+    "fx3d": "FX 3D",
+    "privacy": "Privacy Notice",
+    "cookies": "Cookie Policy"
   },
   "hero": {
     "title": "Fixral — Digital Solutions and Services",
@@ -1036,5 +1038,22 @@
       "customCta": "Get a quote",
       "previewCol": "Preview"
     }
+  },
+  "consent": {
+    "title": "Cookies and privacy",
+    "body": "We only use records that run the site and remember your choices: your language choice stays on your device for 1 year, your theme choice until you delete it. No advertising or tracking cookies.",
+    "bodyAnalytics": "We keep your language choice for 1 year and your theme choice until you delete it on your device; these are for running the site. If you allow it, Google Analytics (third-party) cookies are also used for visit statistics, and that data is transferred to Google servers abroad. If you decline, it is not loaded and the site works the same.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "ok": "Got it",
+    "currentGranted": "Your current choice: statistics cookies allowed.",
+    "currentDenied": "Your current choice: statistics cookies rejected.",
+    "cookiesLink": "Cookie Policy",
+    "privacyLink": "Privacy Notice",
+    "manage": "Cookie preferences",
+    "legalLabel": "Legal",
+    "formNote": "Your details are only used to answer your request. More:",
+    "registerNote": "Your details are only used to create and manage your account. More:",
+    "youtubeNote": "Playing a video connects to YouTube (Google) servers, and YouTube may use its own cookies."
   }
 }

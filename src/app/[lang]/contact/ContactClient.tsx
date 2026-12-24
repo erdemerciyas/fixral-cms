@@ -9,6 +9,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import PageHero from '@/components/common/PageHero';
+import PrivacyNote from '@/components/PrivacyNote';
 import { useAppTranslations } from '@/hooks/useAppTranslations';
 import { toFxLocale } from '@/content/fixral';
 import { useFx } from '@/components/fx/FxData';
@@ -347,6 +348,7 @@ function QuoteForm({ lang, t }: { lang: string; t: T }) {
               <input id="cq-phone" type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={24} {...err('phone')} />
               {errMsg('phone')}
             </div>
+            <PrivacyNote />
           </>
         )}
       </fieldset>

@@ -36,6 +36,9 @@ export function normalizeVideo(v: Partial<Video> & { id?: string }): Video {
   };
 }
 
+/** YouTube görselleri kendi sunucumuz üzerinden gelir: oynatmadan önce ziyaretçinin IP'si Google'a gitmez */
+const thumbSrc = (src: string) => (src.startsWith('https://i.ytimg.com/') ? `/_next/image?url=${encodeURIComponent(src)}&w=640&q=75` : src);
+
 export const isSafeThumb = (src?: string) => !!src && /^https:\/\//.test(src);
 
 export function SkeletonCard() {
@@ -86,7 +89,7 @@ export default function VideoCard({
       <div className="fx-post__thumb">
         {isSafeThumb(video.thumbnail) ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={video.thumbnail} alt="" loading="lazy" decoding="async" />
+          <img src={thumbSrc(video.thumbnail)} alt="" loading="lazy" decoding="async" />
         ) : (
           <WorkPlaceholder />
         )}

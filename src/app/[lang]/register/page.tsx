@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useAppTranslations } from '@/hooks/useAppTranslations';
 import { isEmail } from '@/lib/fx-quote';
 import { ArrowRight } from '@/components/fx/FxIcons';
+import PrivacyNote from '@/components/PrivacyNote';
 import { FxAuthCard, FxPasswordInput, safeRedirect } from '@/components/fx/FxAuthCard';
 
 type Fields = { name: string; email: string; password: string; confirmPassword: string };
@@ -101,6 +102,7 @@ function RegisterInner() {
           {errMsg('confirmPassword')}
         </div>
         {formError && <div className="fx-notice fx-notice--err" role="alert"><span className="fx-small">{formError}</span></div>}
+        <PrivacyNote kind="register" />
         <button type="submit" className="fx-btn fx-btn--primary fx-btn--block" disabled={loading} aria-busy={loading}>
           {loading ? t('auth.register.submitting') : t('auth.register.submit')} <ArrowRight />
         </button>

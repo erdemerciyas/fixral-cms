@@ -10,6 +10,7 @@ import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { FxLogo, FxWordmark } from '@/components/fx/FxLogo';
 import { serviceHref, softwareHref, toFxLocale, softwareName } from '@/content/fixral';
 import { useFx } from '@/components/fx/FxData';
+import { CONSENT_OPEN_EVENT } from '@/lib/consent';
 import {
   LinkedinLogo,
   TwitterLogo,
@@ -94,6 +95,7 @@ const ConditionalFooter: React.FC = () => {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const { t, locale } = useAppTranslations('footer');
   const { t: tFx } = useAppTranslations('fx');
+  const { t: tConsent } = useAppTranslations('consent');
   const fx = useFx(locale);
   const prefersReducedMotion = useReducedMotion();
 
@@ -322,6 +324,11 @@ const ConditionalFooter: React.FC = () => {
           <span>
             © {year} {company}. {rights}
           </span>
+          <nav className="fx-ftr__legal" aria-label={tConsent('legalLabel')}>
+            <Link href={`/${locale}/privacy`}>{tConsent('privacyLink')}</Link>
+            <Link href={`/${locale}/cookies`}>{tConsent('cookiesLink')}</Link>
+            <button type="button" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))}>{tConsent('manage')}</button>
+          </nav>
           <span className="fx-ftr__meta">
             {settings.visibility?.showDeveloperInfo && settings.developerInfo?.name && (
               <>

@@ -13,6 +13,7 @@
 @import '../styles/fx-contact.css';
 @import '../styles/fx-3d.css';
 @import '../styles/fx-loader.css';
+@import '../styles/fx-legal.css';
 
 /* Eski tailwind.config.js eritildi: plugin'ler @plugin ile, token'lar @theme ile
    buradan yönetilir. Tek doğruluk kaynağı bu dosyadır. */

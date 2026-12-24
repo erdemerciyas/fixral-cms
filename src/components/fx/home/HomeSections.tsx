@@ -11,6 +11,7 @@ import { newsBase, softwareHref, toFxLocale, softwareName } from '@/content/fixr
 import type { FxSoftware } from '@/content/fx-data'
 import { useFx } from '../FxData'
 import { isEmail, sendQuote } from '@/lib/fx-quote'
+import PrivacyNote from '@/components/PrivacyNote'
 import { FxSectionHead } from '../FxSectionHead'
 import { ArrowRight, ExternalIcon, GithubIcon, ServiceIcon } from '../FxIcons'
 import { PostCard, WorkCard, WORK_SPANS, pickTranslation, stripHtml, type PostCardData, type WorkCardData } from '../FxCards'
@@ -335,6 +336,7 @@ export function QuoteBand({ lang, presetService }: { lang: string; presetService
           </div>
           <div className="fx-field"><label htmlFor="fxq-msg">{t('quote.msg')}</label><textarea id="fxq-msg" placeholder={t('quote.msgPh')} value={msg} onChange={(e) => setMsg(e.target.value)} /></div>
           {err && <p className="fx-form__err" role="alert">{err}</p>}
+          <PrivacyNote />
           <div className="fx-form-actions">
             <span />
             <button className="fx-btn fx-btn--primary" type="submit" disabled={state === 'sending' || state === 'done'}>

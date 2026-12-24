@@ -14,6 +14,7 @@ import { toFxLocale } from '@/content/fixral';
 import { useFx } from '@/components/fx/FxData';
 import { isEmail, sendQuote } from '@/lib/fx-quote';
 import { ArrowRight, CloseIcon, ServiceIcon } from '@/components/fx/FxIcons';
+import PrivacyNote from '@/components/PrivacyNote';
 import { useFxDialog } from '@/components/fx/useFxDialog';
 
 interface ProjectModalProps {
@@ -181,6 +182,7 @@ function QuoteDialog({ onClose }: { onClose: () => void }) {
               {status === 'error' && (
                 <div className="fx-notice fx-notice--err" role="alert"><b>{t('quote.error')}</b></div>
               )}
+              <PrivacyNote />
               <div className="fx-form-actions">
                 <Link className="fx-link" href={`/${L}/contact`} onClick={close}>{t('quote.more')} <ArrowRight /></Link>
                 <div className="fx-dialog__actions">

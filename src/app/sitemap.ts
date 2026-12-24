@@ -48,6 +48,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...localized('/software', { changeFrequency: 'weekly', priority: 0.8 }),
         ...localized('/videos', { changeFrequency: 'weekly', priority: 0.7 }),
         ...localized('/fx-3d', { changeFrequency: 'weekly', priority: 0.8 }),
+        ...localized('/privacy', { changeFrequency: 'yearly', priority: 0.2 }),
+        ...localized('/cookies', { changeFrequency: 'yearly', priority: 0.2 }),
     ];
 
     const dynamicUrls: MetadataRoute.Sitemap = [];

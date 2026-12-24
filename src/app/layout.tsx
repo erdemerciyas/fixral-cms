@@ -12,12 +12,11 @@ import { hasDatabaseUrl } from '../lib/prisma'
 import { getCachedSiteSettings } from '../lib/site-settings'
 import { SITE_URL } from '../lib/seo-utils'
 import { seoDefaults } from '../models/_factory'
-import Script from 'next/script'
+import { getAnalyticsIds } from '../lib/analytics-ids'
+import CookieConsent from '../components/CookieConsent'
 import PageTransitionWrapper from '../components/PageTransitionWrapper';
 
 const ENV_GOOGLE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION
-const ENV_GA_ID = process.env.NEXT_PUBLIC_GA_ID
-const ENV_GTM_ID = process.env.NEXT_PUBLIC_GTM_ID
 
 const geistSans = GeistSans
 const geistMono = GeistMono
@@ -173,8 +172,6 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  let gaId: string | undefined;
-  let gtmId: string | undefined;
   let siteName = config.app.name;
   let sameAs: string[] = [];
 
@@ -185,24 +182,12 @@ export default async function RootLayout({
       sameAs = Object.values(siteSettings.socialMedia || {}).filter(
         (u): u is string => typeof u === 'string' && /^https?:\/\/[^/]+\/.+/.test(u)
       );
-
-      const analyticsConfig = siteSettings.analyticsConfig;
-      if (analyticsConfig && analyticsConfig.enablePageViewTracking) {
-        gaId = analyticsConfig.googleAnalyticsId || undefined;
-        gtmId = analyticsConfig.googleTagManagerId || undefined;
-      }
-
-      if (!gaId && !gtmId && siteSettings?.analytics?.enableAnalytics) {
-        gaId = siteSettings.analytics.googleAnalyticsId || undefined;
-        gtmId = siteSettings.analytics.googleTagManagerId || undefined;
-      }
     } catch (e) {
       console.error('Layout settings load error:', e);
     }
   }
 
-  if (!gaId) gaId = ENV_GA_ID || undefined;
-  if (!gtmId) gtmId = ENV_GTM_ID || undefined;
+  const { gaId, gtmId } = await getAnalyticsIds();
 
   /* FIXRAL site verisi (panel + varsayılan) — Header, Footer ve tüm sayfalar paylaşır */
   let fxData = defaultFxData();
@@ -277,43 +262,8 @@ export default async function RootLayout({
             }).replace(/</g, '\\u003c')
           }}
         />
-        {gtmId && (
-          <Script id="gtm-script" strategy="afterInteractive">
-            {`
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','${gtmId}');
-            `}
-          </Script>
-        )}
-        {gaId && (
-          <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
-            <Script id="ga-gtag-init" strategy="afterInteractive">
-              {`
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', '${gaId}');
-              `}
-            </Script>
-          </>
-        )}
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} ${barlow.variable} ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans min-h-screen bg-page-bg flex flex-col text-foreground antialiased scroll-smooth`}>
-        {gtmId && (
-          <noscript>
-            <iframe
-              src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
-              height="0"
-              width="0"
-              title="Google Tag Manager"
-              style={{ display: 'none', visibility: 'hidden' }}
-            />
-          </noscript>
-        )}
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-10000 focus:bg-background focus:text-foreground focus:px-4 focus:py-2 focus:rounded-[var(--radius-button)] focus:border focus:border-border focus:outline-2 focus:outline-offset-2 focus:outline-ring" aria-label="Skip to main content">
           Skip to content
         </a>
@@ -333,6 +283,7 @@ export default async function RootLayout({
               </PageTransitionWrapper>
 
               <ConditionalFooter />
+              <CookieConsent gaId={gaId} gtmId={gtmId} />
             </MotionProvider>
           </Providers>
           <PublicToaster />

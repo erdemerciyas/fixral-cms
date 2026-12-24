@@ -13,6 +13,7 @@ import { ArrowRight, ExternalIcon } from '@/components/fx/FxIcons'
 import type { GuideHandle, JointHandle } from '@/components/fx/three/splitter'
 import { SPLITTER_APP, splitterShowcase, type JointKind } from '@/content/splitter-showcase'
 import { toFxLocale } from '@/content/fixral'
+import { useAppTranslations } from '@/hooks/useAppTranslations'
 import { useLocale } from '@/hooks/useLocale'
 
 /** Arayüz metinleri (TR / EN); içerik verisi `splitterShowcase(L)` içinde */
@@ -119,6 +120,7 @@ export function YouTubeLite({ id, title, start = 0, playing, onPlay, vertical }:
 
 export function SplitterVideoSection() {
   const { t, d } = useT()
+  const { t: tConsent } = useAppTranslations('consent')
   const [vi, setVi] = useState(0)
   const [start, setStart] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -139,6 +141,7 @@ export function SplitterVideoSection() {
           <YouTubeLite id={v.id} title={v.title} start={start} playing={playing} onPlay={() => setPlaying(true)} />
           <aside className="fx-spl-video__side">
             <h3 className="fx-spl-video__title">{v.title}</h3>
+            <p className="fx-small fx-muted">{tConsent('youtubeNote')}</p>
             <ol className="fx-spl-chapters" aria-label={t.chapters}>
               {v.chapters.map((c) => (
                 <li key={c.at}>

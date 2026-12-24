@@ -1,0 +1,24 @@
+/* FIXRAL web — çerez bildirimi ve hukuki metin sayfaları. fx-web.css token'larını kullanır. */
+@layer components {
+
+/* ---------- Çerez bildirimi ---------- */
+.fx-consent { position: fixed; z-index: 300; left: var(--fx-gutter-l); right: var(--fx-gutter-r); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); max-width: 460px; max-height: calc(100dvh - var(--fx-header-h) - 32px); overflow-y: auto; display: grid; gap: 12px; padding: 20px; border: 1px solid var(--fx-line-strong); border-radius: var(--fx-r-lg); background: var(--fx-bg-alt); color: var(--fx-ink); box-shadow: var(--fx-shadow-card); }
+.fx-consent:focus { outline: none; }
+.fx-consent h2 { margin: 0; font-family: var(--fx-f-display); font-weight: 700; font-size: 18px; line-height: 24px; }
+.fx-consent p { margin: 0; font-size: 14px; line-height: 21px; color: var(--fx-ink-muted); }
+.fx-consent__links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fx-consent a, .fx-privacy-note a { color: var(--fx-accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.fx-consent__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.fx-privacy-note { margin: 0; }
+
+/* ---------- Footer satırı ---------- */
+.fx-ftr__legal { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
+.fx-ftr__legal a, .fx-ftr__legal button { padding: 0; border: 0; background: none; font: inherit; color: var(--fx-ink); text-decoration: none; cursor: pointer; }
+.fx-ftr__legal a:hover, .fx-ftr__legal button:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Hukuki metin ---------- */
+.fx-legal__table { overflow-x: auto; margin-block: 16px 24px; }
+.fx-legal__table table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+.fx-legal__table th, .fx-legal__table td { border: 1px solid var(--fx-line); padding: 10px 12px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.fx-legal__table th { color: var(--fx-ink); }
+}

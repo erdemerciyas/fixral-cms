@@ -29,6 +29,8 @@ const ROUTE_SEGMENT_MAP: Record<string, string> = {
   register: 'register',
   offline: 'offline',
   about: 'about',
+  privacy: 'privacy',
+  cookies: 'cookies',
 };
 
 const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items, className = '' }) => {
